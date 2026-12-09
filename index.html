@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>다섯 가지 사회 변화 탐구 학습 - 학생용</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+      user-select: none;
+    }
+    input, textarea {
+      user-select: text;
+    }
+    /* 흔들림 오답 피드백 애니메이션 */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+    }
+    /* 부드러운 등장 애니메이션 */
+    @keyframes fadeInScale {
+      from { opacity: 0; transform: scale(0.96) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeInScale 0.25s ease-out forwards;
+    }
+    /* 드래그 오버 하이라이트 */
+    .drop-zone-active {
+      border-color: #3b82f6 !important;
+      background-color: #eff6ff !important;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 학생용 학습 헤더 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- 타이틀 & 단계 배지 -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+          탐구
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-800 tracking-tight">
+            다섯 가지 사회 변화 탐구 활동
+          </h1>
+          <p class="text-xs text-slate-500">
+            사례를 읽고 같은 변화끼리 분류한 뒤, 특징과 사회 변화 이름을 추론해 보세요.
+          </p>
+        </div>
+      </div>
+
+      <!-- 단계 진행 표시기 -->
+      <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl border border-slate-200">
+        <button id="nav-step-1" onclick="switchStep(1)" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-blue-600 text-white shadow-sm">
+          1단계: 사례 분류
+        </button>
+        <span class="text-slate-400 text-xs">▶</span>
+        <button id="nav-step-2" onclick="switchStep(2)" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-white transition">
+          2단계: 개념 이름 짓기
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 인라인 알림/피드백 배너 (alert 대체) -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-full max-w-md px-4"></div>
+
+  <!-- 메인 콘텐츠 영역 -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- =========================================================
+         1단계 화면: 사례 카드 확인 & 5개 분류 칸 드래그 앤 드롭
+    ========================================================== -->
+    <section id="step-1-section" class="space-y-6 animate-fade-in">
+      
+      <!-- 안내 가이드 & 선택된 카드 사례 미리보기 패널 -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- 좌측: 미분류 사례 카드 풀 (1번 ~ 15번) -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border-2 border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700">사례 카드 목록 (1~15번)</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <button onclick="reshuffleCards()" class="text-xs text-blue-600 hover:underline font-semibold">🔀 순서 섞기</button>
+                <button onclick="resetStep1()" class="text-xs text-slate-400 hover:text-rose-600 underline">처음부터 다시</button>
+              </div>
+            </div>
+            <p class="text-xs text-slate-500 mb-3">
+              카드를 <strong>클릭</strong>하면 오른쪽에 사례 설명문이 나타납니다. 내용을 읽고 공통된 변화끼리 아래 5개 칸으로 <strong>드래그</strong>(또는 선택 후 칸 클릭)하세요.
+            </p>
+
+            <!-- 1~15번 카드 그리드 영역 -->
+            <div id="card-pool" 
+                 ondragover="handleDragOver(event)" 
+                 ondrop="handleDropToPool(event)"
+                 ondragleave="handleDragLeave(event)"
+                 class="min-h-[155px] p-3 rounded-xl bg-slate-50 border-2 border-dashed border-slate-300 grid grid-cols-5 gap-2.5 transition">
+              <!-- JS로 1~15번 카드 렌더링 -->
+            </div>
+          </div>
+
+          <div class="mt-3 flex items-center justify-between text-xs text-slate-400">
+            <span>💡 총 15개의 사례 카드를 5개 묶음(각 3장씩)으로 나누어 보세요.</span>
+            <span id="remaining-count" class="font-semibold text-slate-600">남은 카드: 15개</span>
+          </div>
+        </div>
+
+        <!-- 우측: 클릭 시 사례 설명문 제시 패널 -->
+        <div class="bg-gradient-to-br from-indigo-50 to-blue-50 rounded-2xl border-2 border-blue-200 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-blue-700 flex items-center gap-1.5">
+                🔍 선택된 사례 설명문
+              </span>
+              <span id="preview-badge" class="px-2 py-0.5 rounded-md bg-white text-blue-700 text-xs font-bold border border-blue-200">
+                카드를 선택하세요
+              </span>
+            </div>
+            <div id="preview-box" class="mt-2 bg-white/95 rounded-xl p-4 border border-blue-100 min-h-[165px] max-h-[230px] overflow-y-auto flex items-center justify-center text-center shadow-2xs">
+              <p class="text-sm text-slate-400 leading-relaxed">
+                왼쪽 번호 카드(1~15) 중 하나를 클릭하면<br/>이곳에 해당 사례의 제목과 설명문이 표시됩니다.
+              </p>
+            </div>
+          </div>
+          <div class="mt-3 text-[11px] text-blue-600/80 flex items-center justify-between">
+            <span>* 태블릿·스마트폰에서는 카드를 누른 뒤 아래 칸을 눌러 이동할 수 있습니다.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 하단: 5개 분류 칸 영역 -->
+      <div class="bg-white rounded-2xl border-2 border-slate-200 p-4 sm:p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+            📂 분류 칸 (5가지 사회 변화 묶음)
+            <span class="text-xs font-normal text-slate-500">같은 성격의 사례끼리 5개 칸에 3장씩 나누어 담아주세요.</span>
+          </h2>
+          <span id="selected-card-indicator" class="hidden text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800 animate-pulse">
+            선택된 카드 이동 대기 중... (원하는 칸을 클릭하세요)
+          </span>
+        </div>
+
+        <!-- 상단 2칸 그리드 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4" id="bins-top-row">
+          <!-- JS로 그룹 1, 2 생성 -->
+        </div>
+
+        <!-- 하단 3칸 그리드 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="bins-bottom-row">
+          <!-- JS로 그룹 3, 4, 5 생성 -->
+        </div>
+
+        <!-- 하단 우측 제출 버튼 -->
+        <div class="mt-6 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p id="step1-feedback" class="text-sm font-medium text-slate-500">
+            모든 15개 카드를 5개 칸(각 3장씩)에 알맞게 분류한 뒤 [분류 결과 제출] 버튼을 눌러주세요.
+          </p>
+          <button onclick="validateStep1()" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-extrabold text-base shadow-md shadow-blue-200 transition flex items-center justify-center gap-2">
+            <span>분류 결과 제출</span>
+            <span>➔</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         2단계 화면: 과거(2006년) vs 요즈음 비교 -> 특징 단어 -> 이름 짓기
+    ========================================================== -->
+    <section id="step-2-section" class="hidden space-y-5 animate-fade-in">
+      <div class="bg-white rounded-2xl border-2 border-slate-200 p-4 sm:p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">2단계 활동</span>
+            <h2 class="text-lg font-extrabold text-slate-800 mt-1">
+              사례의 공통 특징을 찾고 사회 변화의 이름 짓기
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              2006년의 생활과 요즈음 사례를 비교하고, 핵심 <strong>특징 단어</strong>와 <strong>사회 변화 이름</strong>을 스스로 적어보세요.
+            </p>
+          </div>
+          <button onclick="switchStep(1)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            ← 1단계 분류 화면으로
+          </button>
+        </div>
+
+        <!-- 열 헤더 안내 (데스크톱 표시) -->
+        <div class="hidden lg:grid lg:grid-cols-12 gap-3 px-2 mb-2 text-xs font-extrabold text-slate-500 text-center">
+          <div class="col-span-6 bg-slate-100 py-2 rounded-lg">① 과거(2006년) vs 요즈음 사례 비교</div>
+          <div class="col-span-1 flex items-center justify-center"></div>
+          <div class="col-span-3 bg-blue-50 text-blue-700 py-2 rounded-lg">② 핵심 질문 & 특징 단어로 적기</div>
+          <div class="col-span-2 bg-indigo-50 text-indigo-700 py-2 rounded-lg">③ 이름 짓기 (사회변화)</div>
+        </div>
+
+        <!-- 사례 순차 탐색 탭 (1 ~ 5번 사례) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 bg-slate-100 p-2 rounded-xl border border-slate-200">
+          <div id="step2-case-tabs" class="flex flex-wrap items-center gap-1.5">
+            <!-- JS로 사례 1~5 탭 버튼 생성 -->
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btn-prev-case" onclick="changeStep2Case(-1)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition">
+              ◀ 이전 사례
+            </button>
+            <button type="button" id="btn-next-case" onclick="changeStep2Case(1)" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition">
+              다음 사례 ▶
+            </button>
+          </div>
+        </div>
+
+        <!-- 현재 선택된 단일 사례 워크시트 컨테이너 -->
+        <div id="step2-rows">
+          <!-- JS로 현재 선택된 1개 사례만 렌더링 -->
+        </div>
+
+        <!-- 현재 사례 즉시 평가 피드백 패널 (다음 사례로 넘어가기 전 표시) -->
+        <div id="current-case-evaluation" class="hidden mt-5 rounded-2xl border-2 p-5 sm:p-6 transition animate-fade-in">
+          <!-- JS 렌더링: A/B/C 등급 + 잘된 점/아쉬운 점 + 사회 변화 2~3문장 해설 -->
+        </div>
+
+        <!-- 전체 5개 사례 종합 평가 요약 카드 -->
+        <div id="grading-summary" class="hidden mt-6 p-5 rounded-2xl border-2 bg-slate-50 border-slate-200 animate-fade-in">
+          <!-- JS 렌더링 -->
+        </div>
+
+        <!-- 우측 하단 제출 버튼 ("이 사례 평가 받기" -> 평가 확인 후 "다음 사례 ▶") -->
+        <div class="mt-6 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="text-xs text-slate-500">
+            💡 각 사례마다 <strong>[이 사례 평가 받기]</strong>를 눌러 A·B·C 등급과 해설을 확인한 뒤 다음 사례로 넘어가세요.
+          </div>
+          <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+            <button id="btn-evaluate-current" onclick="evaluateCurrentCase()" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold text-sm sm:text-base shadow-md shadow-emerald-200 transition flex items-center justify-center gap-2">
+              <span>이 사례 평가 받기</span>
+              <span>✓</span>
+            </button>
+            <button id="btn-after-eval-next" onclick="handleAfterEvalNext()" class="hidden w-full sm:w-auto px-7 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-extrabold text-sm sm:text-base shadow-md shadow-blue-200 transition flex items-center justify-center gap-2">
+              <span id="btn-after-eval-next-label">다음 사례로 넘어가기</span>
+              <span>➔</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* =====================================================================
+       1. RAG 지식 베이스 데이터 구조 (15개 사례 300자 본문 + 핵심 근거 키워드)
+       ===================================================================== */
+    const DEFAULT_GROUPS = [
+      {
+        id: 'G1',
+        name: '다문화',
+        acceptedNames: ['다문화', '다문화사회', '다문화가정', '다문화화', '세계화'],
+        featureKeywords: ['다양성', '외국인', '문화', '이주민', '존중', '어울림', '이중언어', '세계', '전통', '식재료', '공존'],
+        pastLife2006: '2006년 무렵에는 동네 마트나 학교 급식에서 주로 우리나라 전통 식재료와 한식 위주의 음식을 접했습니다. 학교 교실에서도 대부분 같은 언어와 문화를 가진 친구들이 함께 공부했으며, 외국인 방송인이나 외국어 안내문은 일부 관광지나 대도시에서만 드물게 볼 수 있는 특별한 풍경이었습니다.',
+        scaffoldingQuestion: '2006년과 비교해 오늘날 우리 주변의 식탁, 학교, 방송 무대에는 어떤 배경을 가진 사람들이 함께 어우러지고 있나요?',
+        conceptExplanation: '이 사례들은 서로 다른 국적과 언어, 문화를 가진 사람들이 우리 사회의 이웃으로 함께 살아가는 「다문화」 변화를 보여줍니다. 과거 단일한 언어와 음식 중심의 생활에서 벗어나, 오늘날에는 세계 각국의 식재료와 이중언어 교육, 다양한 문화 축제가 일상이 되었습니다. 이를 통해 서로 다른 배경을 존중하며 더불어 살아가는 공동체로 나아가고 있음을 알 수 있습니다.'
+      },
+      {
+        id: 'G2',
+        name: '지능 정보화',
+        acceptedNames: ['지능정보화', '지능정보사회', '정보화', '인공지능화', '디지털전환', '첨단기술'],
+        featureKeywords: ['인공지능', 'AI', '스마트', '로봇', '자동화', '추천', '음성인식', '사물인터넷', '키오스크', '자율주행', '기술'],
+        pastLife2006: '2006년 무렵에는 집에 있는 데스크톱 컴퓨터로 인터넷을 검색하고, 텔레비전이나 에어컨은 직접 리모컨 버튼을 눌러 조작했습니다. 식당이나 가게에서는 직원을 직접 불러 음식을 주문했고, 내가 원하는 영상이나 물건도 수많은 목록 속에서 사람이 일일이 검색해 찾아야 했습니다.',
+        scaffoldingQuestion: '2006년과 달리 사람이 직접 찾고, 누르고, 나르던 일을 무엇이 대신 똑똑하게 처리해 주고 있나요?',
+        conceptExplanation: '이 사례들은 인공지능(AI)과 사물인터넷, 로봇 기술이 일상에 깊숙이 들어온 「지능 정보화」 변화를 나타냅니다. 예전에는 사람이 직접 검색하고 기기를 조작해야 했지만, 이제는 인공지능이 취향을 먼저 분석해 추천하고 음성 명령이나 로봇이 주문을 대신 처리합니다. 첨단 디지털 기술이 스스로 판단하고 움직이면서 우리의 생활과 일터가 훨씬 편리하고 똑똑하게 바뀌고 있습니다.'
+      },
+      {
+        id: 'G3',
+        name: '1인 가구',
+        acceptedNames: ['1인가구', '일인가구', '나홀로가구', '혼족', '1인가구증가', '혼자사는가구', '단독가구'],
+        featureKeywords: ['혼자', '소포장', '1인분', '밀키트', '원룸', '소형', '공유', '미니', '독립', '개인', '나홀로'],
+        pastLife2006: '2006년 무렵에는 부모님과 자녀 등 여러 식구가 함께 사는 가정이 일반적이어서 마트에서도 대용량 묶음 식재료와 큰 가전제품이 주를 이루었습니다. 주거 공간 역시 방이 여러 개인 주택이나 넓은 아파트가 중심이었고, 외식이나 여행도 가족·친구와 여럿이 함께 떠나는 것이 자연스러웠습니다.',
+        scaffoldingQuestion: '과거 여러 식구 중심의 생활과 비교해, 오늘날 마트의 음식·집·가전제품은 어떤 생활 규모에 맞춰 바뀌었나요?',
+        conceptExplanation: '이 사례들은 혼자 살아가는 가구가 늘어나면서 생활 방식과 소비 문화가 달라진 「1인 가구」 증가 현상을 보여줍니다. 과거 여러 식구 기준의 대용량 식재료와 넓은 주택 대신, 오늘날에는 1인분 밀키트, 소형 원룸과 공유 주방, 미니 가전과 혼자 떠나는 여행이 보편화되었습니다. 개인의 독립적인 생활 규모와 취향에 맞춰 사회의 주거·산업 구조가 새롭게 재편되고 있습니다.'
+      },
+      {
+        id: 'G4',
+        name: '저출산 고령화',
+        acceptedNames: ['저출산고령화', '저출생고령화', '저출산', '고령화', '인구변화', '인구구조변화', '노령화'],
+        featureKeywords: ['아이', '신입생', '폐교', '노인', '어르신', '요양', '주간보호', '큰글씨', '느린계산대', '출산', '고령'],
+        pastLife2006: '2006년 무렵에는 동네마다 어린이집과 초등학교가 아이들로 북적이고 한 학년에 여러 반이 편성되었습니다. 상가에는 어린이 대상 학원과 소아청소년과 병원이 쉽게 눈에 띄었으며, 은행이나 마트의 안내판과 계산 방식도 주로 빠르고 젊은 세대의 생활 속도에 맞추어 운영되었습니다.',
+        scaffoldingQuestion: '2006년과 비교해 동네에서 줄어든 연령층과 늘어난 연령층은 각각 누구이며, 사회 시설은 어떻게 달라졌나요?',
+        conceptExplanation: '이 사례들은 태어나는 아이의 수는 줄어들고 노인 인구의 비율이 높아지는 「저출산 고령화」 사회 변화를 나타냅니다. 신입생이 줄어 문을 닫는 유치원과 학교가 생기는 반면, 동네에는 노인 주간보호센터와 요양병원이 늘어나고 있습니다. 또한 큰 글씨 안내판이나 느린 계산대처럼 어르신들이 불편함 없이 생활할 수 있도록 배려하는 환경이 확산되고 있습니다.'
+      },
+      {
+        id: 'G5',
+        name: '반려가구',
+        acceptedNames: ['반려가구', '반려동물가구', '펫팸족', '반려동물', '반려동물양육', '반려인구', '반려문화'],
+        featureKeywords: ['반려동물', '강아지', '고양이', '펫', '개모차', '놀이터', '목줄', '펫티켓', '등록제', '동물', '가족'],
+        pastLife2006: '2006년 무렵에는 강아지나 고양이를 집 마당에서 기르며 집을 지키는 동물로 여기는 경우가 많았습니다. 카페나 식당, 쇼핑몰에는 동물이 출입하기 어려웠고, 사람이 먹던 음식을 나누어 주거나 동네에 반려동물 전용 놀이터·의류·등록 규칙이 따로 마련된 모습을 찾아보기 힘들었습니다.',
+        scaffoldingQuestion: '2006년과 달리 사람들이 함께 사는 동물을 어떤 존재로 여기고 있으며, 그에 따라 어떤 시설과 규칙이 생겨났나요?',
+        conceptExplanation: '이 사례들은 동물을 단순한 가축이 아니라 함께 살아가는 소중한 가족으로 여기는 「반려가구」 증가 현상을 보여줍니다. 반려동물과 함께 입장하는 카페·놀이터, 전용 유모차와 의류 시장이 커지면서 사람과 동물이 함께 여가와 일상을 누리는 문화가 자리 잡았습니다. 이와 함께 반려동물 등록제와 펫티켓처럼 이웃과 조화롭게 살아가기 위한 책임과 규칙도 중요해지고 있습니다.'
+      }
+    ];
+
+    // 15개 사례 데이터셋 (1-2,3,4 / 2-1,2,4 / 3-1,3,5 / 4-1,2,4 / 5-1,4,5)
+    const RAW_CASE_ITEMS = [
+      // 1. 다문화 (1-2, 1-3, 1-4)
+      {
+        code: '1-2',
+        groupId: 'G1',
+        title: '동네 마트와 급식에서 만나는 세계 여러 나라의 식재료',
+        text: "동네 대형마트나 식자재 전문점에 가면 쌀국수 면, 고수, 할랄 인증 고기, 향신료 등 세계 각국의 식재료를 쉽게 찾아볼 수 있습니다. 학교 급식에서도 '세계 음식 문화의 날'을 운영해 여러 나라의 전통 음식을 함께 맛보며 문화를 이해하는 시간을 갖습니다. 이주민과 외국인 근로자, 유학생의 거주 지역이 넓어지면서 우리의 식탁과 골목 풍경도 여러 나라의 음식과 문화가 어우러지는 모습으로 바뀌고 있습니다.",
+        clueKeywords: ['세계 각국의 식재료', '세계 음식 문화의 날', '이주민과 외국인 근로자']
+      },
+      {
+        code: '1-3',
+        groupId: 'G1',
+        title: '학교 안팎에서 운영되는 이중언어 교육과 한국어 학급',
+        text: "부모님 중 한 분이 외국 출신이거나 외국에서 살다 온 학생들이 늘어나면서, 학교에 한국어 집중 교육 학급이 설치되고 이중언어 말하기 대회도 활발히 열리고 있습니다. 방과 후에는 서로 다른 나라의 전통 놀이와 문화를 소개하는 동아리 활동도 운영됩니다. 학생들은 서로 다른 언어와 문화를 가진 친구들과 자연스럽게 어울리며, 두 가지 이상의 언어와 문화를 강점으로 키우는 새로운 학교 문화를 경험하고 있습니다.",
+        clueKeywords: ['한국어 집중 교육 학급', '이중언어 말하기 대회', '서로 다른 언어와 문화']
+      },
+      {
+        code: '1-4',
+        groupId: 'G1',
+        title: '방송과 문화 예술 무대에서 활약하는 외국인·이주배경 이웃',
+        text: "텔레비전 예능 프로그램이나 드라마, 뉴스에서도 한국어로 유창하게 소통하며 자신의 나라 문화를 소개하는 외국인 방송인과 배우들을 자주 볼 수 있습니다. 지역 축제에서는 세계 전통 의상 체험 부스나 다문화 합창단 공연이 주요 프로그램으로 열립니다. 우리 주변의 이웃과 대중매체 속 인물들이 다양해지면서, 서로 다른 외모와 문화를 자연스럽게 존중하고 함께 어울리는 분위기가 확산하고 있습니다.",
+        clueKeywords: ['외국인 방송인과 배우', '세계 전통 의상 체험', '서로 다른 외모와 문화를 존중']
+      },
+
+      // 2. 지능 정보화 (2-1, 2-2, 2-4)
+      {
+        code: '2-1',
+        groupId: 'G2',
+        title: '내 취향을 먼저 알아채고 추천해 주는 온라인 동영상·쇼핑 플랫폼',
+        text: "영상 앱을 열면 내가 평소 자주 보던 분야와 비슷한 영상들이 첫 화면에 자동으로 추천됩니다. 온라인 쇼핑몰에서도 내가 검색했던 물건과 어울리는 상품을 AI가 분석해 먼저 보여줍니다. 수많은 정보 속에서 사람이 일일이 찾지 않아도, 인공지능이 사용자의 클릭 기록과 시청 습관을 학습해 개인 맞춤형 콘텐츠와 상품을 골라주는 서비스가 일상이 되면서 정보를 소비하고 물건을 고르는 방식이 크게 달라졌습니다.",
+        clueKeywords: ['AI가 분석', '인공지능이 시청 습관을 학습', '개인 맞춤형 콘텐츠']
+      },
+      {
+        code: '2-2',
+        groupId: 'G2',
+        title: '목소리만으로 가전제품을 켜고 끄는 스마트 홈 생활',
+        text: "집에 들어가면서 \"불 켜 줘\", \"거실 온도 맞춰 줘\"라고 말하면 인공지능 스피커가 알아듣고 조명과 에어컨을 작동시킵니다. 외출 중에도 스마트폰 앱으로 로봇청소기를 돌리거나 집 안의 반려동물 상태를 실시간 카메라로 확인합니다. 사물인터넷과 음성 인식 기술이 집 안의 기기들을 하나로 연결하면서, 버튼이나 리모컨을 직접 누르지 않고도 집안일을 관리하는 편리한 주거 환경이 확산하고 있습니다.",
+        clueKeywords: ['인공지능 스피커', '사물인터넷과 음성 인식 기술', '스마트폰 앱으로 제어']
+      },
+      {
+        code: '2-4',
+        groupId: 'G2',
+        title: '사람 대신 주문을 받고 물건을 나르는 무인 매장과 자율주행 로봇',
+        text: "식당이나 카페에 가면 태블릿 PC나 키오스크로 음식을 주문하고, 서빙 로봇이 테이블 앞까지 음식을 안전하게 배달해 줍니다. 대형 물류 창고에서는 인공지능 로봇이 주문된 물건을 스스로 찾아 분류하며, 일부 도심 지역에서는 운전자가 없는 자율주행 셔틀버스도 시범 운행되고 있습니다. 반복적이고 정밀한 작업을 지능형 기계와 로봇이 대신 수행하면서 일터의 모습과 서비스를 이용하는 방식이 빠르게 변하고 있습니다.",
+        clueKeywords: ['키오스크와 서빙 로봇', '인공지능 로봇', '자율주행 셔틀버스']
+      },
+
+      // 3. 1인 가구 (3-1, 3-3, 3-5)
+      {
+        code: '3-1',
+        groupId: 'G3',
+        title: '소포장 식재료와 1인분 밀키트로 가득 찬 마트와 편의점',
+        text: "동네 마트나 편의점에 가면 사과 한 알, 양파 반 개, 소량으로 포장된 삼겹살처럼 혼자 한 끼에 먹기 좋은 소포장 식재료를 쉽게 살 수 있습니다. 재료가 손질되어 있어 끓이기만 하면 되는 1인분 밀키트와 냉동 도시락 코너도 크게 넓어졌습니다. 예전처럼 대용량 묶음 상품을 사서 남기는 대신, 혼자 사는 사람들의 생활 방식에 맞춰 필요한 만큼만 조금씩 구매하는 소비문화가 자리 잡고 있습니다.",
+        clueKeywords: ['소포장 식재료', '1인분 밀키트', '혼자 사는 사람들의 생활 방식']
+      },
+      {
+        code: '3-3',
+        groupId: 'G3',
+        title: '작고 알찬 소형 주거 공간과 공유 주방·세탁실의 등장',
+        text: "도심 역세권이나 대학가 주변에는 혼자 살기에 알맞은 원룸과 오피스텔, 소형 아파트가 꾸준히 늘어나고 있습니다. 건물 안에는 좁은 방을 보완하기 위해 입주민들이 함께 쓰는 공유 주방, 공유 거실, 무인 세탁실이 함께 갖춰진 곳도 많습니다. 여러 식구가 함께 살던 넓은 주택 대신, 개인의 독립적인 생활 공간을 중시하면서도 필요한 편의 시설은 공유하는 새로운 주거 형태가 주목받고 있습니다.",
+        clueKeywords: ['원룸과 소형 아파트', '공유 주방·무인 세탁실', '개인의 독립적인 생활 공간']
+      },
+      {
+        code: '3-5',
+        groupId: 'G3',
+        title: '소형 가전제품과 1인 맞춤형 여행 상품의 인기',
+        text: "가전 매장에서는 한 번에 많은 빨래를 하는 대형 세탁기 대신 소량의 옷을 빠르게 세탁하는 미니 세탁기나 1~2인용 미니 밥솥, 접이식 가구가 잘 팔립니다. 여행사에서도 동행 없이 혼자 떠나는 사람들을 위한 1인 전용 패키지 여행이나 게스트하우스 프로그램을 다양하게 선보이고 있습니다. 가족 단위를 기준으로 만들어지던 제품과 서비스가 '나 혼자'의 생활 규모와 취향에 맞춰 작고 실용적으로 재편되고 있습니다.",
+        clueKeywords: ['미니 세탁기·1~2인용 밥솥', '1인 전용 패키지 여행', "'나 혼자'의 생활 규모"]
+      },
+
+      // 4. 저출산 고령화 (4-1, 4-2, 4-4)
+      {
+        code: '4-1',
+        groupId: 'G4',
+        title: '아이 울음소리가 줄어 문을 닫거나 용도가 바뀐 유치원과 학교',
+        text: "신입생 수가 크게 줄어들면서 한 학년에 한 반만 운영되거나 전교생이 수십 명에 불과한 학교가 늘어나고 있습니다. 일부 지역에서는 원아를 모집하지 못해 문을 닫는 어린이집과 유치원이 생기고, 폐교된 학교 건물을 도서관이나 노인 복지관으로 바꾸어 활용하기도 합니다. 아이들의 숫자가 빠르게 줄어들면서 교육 현장과 동네 풍경이 예전과는 크게 다른 모습으로 변하고 있습니다.",
+        clueKeywords: ['신입생 수 크게 감소', '문을 닫는 어린이집·유치원', '아이들의 숫자 감소']
+      },
+      {
+        code: '4-2',
+        groupId: 'G4',
+        title: '유치원 대신 늘어나는 노인 주간보호센터와 요양 시설',
+        text: "동네 상가나 주택가를 둘러보면 어린이집이나 태권도 학원 간판 대신 어르신들이 낮 동안 머물며 건강 관리를 받는 주간보호센터와 요양병원이 크게 늘어난 것을 볼 수 있습니다. 병원에서도 소아청소년과는 줄어드는 반면, 노인성 질환을 전문으로 다루는 재활의학과나 정형외과가 붐빕니다. 전체 인구에서 어르신들이 차지하는 비율이 높아지면서 지역 사회의 돌봄과 의료 시설도 노년층 중심으로 재편되고 있습니다.",
+        clueKeywords: ['주간보호센터와 요양병원 증가', '소아청소년과 감소', '어르신 비율 증가']
+      },
+      {
+        code: '4-4',
+        groupId: 'G4',
+        title: '큰 글씨 안내판과 느린 계산대 등 어르신 친화적 생활 환경',
+        text: "은행이나 주민센터에는 큰 글씨로 적힌 안내문과 돋보기가 비치되어 있고, 마트에는 계산을 천천히 해도 눈치 보지 않는 '느린 계산대'가 운영되기도 합니다. 키오스크 사용이 어려운 어르신들을 위해 화면 글씨를 크게 키우는 기능이나 전담 안내 도우미도 배치되고 있습니다. 나이가 들어 시력이나 행동 속도가 느려진 어르신들도 불편함 없이 일상생활을 누릴 수 있도록 사회 시설이 세심하게 바뀌고 있습니다.",
+        clueKeywords: ['큰 글씨 안내문과 돋보기', '느린 계산대', '어르신 친화적 사회 시설']
+      },
+
+      // 5. 반려가구 (5-1, 5-4, 5-5)
+      {
+        code: '5-1',
+        groupId: 'G5',
+        title: '반려동물과 함께 입장하는 카페, 식당, 전용 놀이터',
+        text: "주말 공원이나 도심 거리에는 강아지와 함께 들어갈 수 있는 반려동물 동반 카페와 식당이 많이 생겨났습니다. 지방자치단체에서도 목줄을 풀고 마음껏 뛰어놀 수 있는 반려견 전용 놀이터와 산책로를 공원 곳곳에 조성하고 있습니다. 반려동물을 단순한 가축이 아니라 함께 여가를 보내는 소중한 가족으로 여기게 되면서, 동네의 휴식 공간과 여가 문화도 사람과 동물이 함께 어울리는 모습으로 변하고 있습니다.",
+        clueKeywords: ['반려동물 동반 카페·식당', '반려견 전용 놀이터', '소중한 가족으로 여김']
+      },
+      {
+        code: '5-4',
+        groupId: 'G5',
+        title: "아기 유모차 대신 강아지를 태우는 '개모차'와 펫 패션 시장",
+        text: "백화점이나 복합쇼핑몰에 가면 유모차처럼 생긴 반려동물 전용 이동차에 강아지를 태우고 쇼핑을 즐기는 사람들을 쉽게 볼 수 있습니다. 비 오는 날 입히는 우비, 겨울철 패딩, 발을 보호하는 신발은 물론 건강을 챙기는 영양제와 수제 간식 매장도 크게 늘었습니다. 과거에는 집에서 먹던 음식을 나누어 주던 것에서 벗어나, 반려동물만을 위한 전용 의류와 먹거리를 꼼꼼히 고르는 소비문화가 자리 잡았습니다.",
+        clueKeywords: ['반려동물 전용 이동차(개모차)', '반려동물 전용 의류·수제 간식', '반려동물 중심 소비문화']
+      },
+      {
+        code: '5-5',
+        groupId: 'G5',
+        title: '반려동물 등록제와 펫티켓을 강조하는 성숙한 공동체 규칙',
+        text: "아파트 엘리베이터나 공원 입구에는 '목줄 착용', '배변 봉투 지참' 등 반려동물과 함께 외출할 때 지켜야 할 예절(펫티켓) 안내문이 붙어 있습니다. 정부에서는 유기를 막기 위해 반려동물 등록제를 의무화하고, 온라인이나 주민센터에서 올바른 양육 방법을 배우는 보호자 교육도 진행하고 있습니다. 반려동물을 키우는 가구가 늘어나면서, 동물을 키우지 않는 이웃과도 갈등 없이 조화롭게 살아가기 위한 규칙과 책임 의식이 강조되고 있습니다.",
+        clueKeywords: ['펫티켓(목줄·배변 봉투)', '반려동물 등록제 의무화', '반려동물 키우는 가구 증가']
+      }
+    ];
+
+    // 1~15번 카드 번호를 무작위 셔플하여 생성하는 헬퍼
+    function buildShuffledCards() {
+      const cloned = JSON.parse(JSON.stringify(RAW_CASE_ITEMS));
+      for (let i = cloned.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cloned[i], cloned[j]] = [cloned[j], cloned[i]];
+      }
+      return cloned.map((item, idx) => ({
+        id: idx + 1,
+        code: item.code,
+        groupId: item.groupId,
+        title: item.title,
+        text: item.text,
+        clueKeywords: item.clueKeywords
+      }));
+    }
+
+    const groups = JSON.parse(JSON.stringify(DEFAULT_GROUPS));
+    let cards = buildShuffledCards();
+
+    // 상태 관리
+    let currentStep = 1;
+    let selectedCardId = null;
+    let bins = [[], [], [], [], []];
+    let verifiedRowMappings = [];
+    let activeStep2Index = 0;
+    let step2UserAnswers = [];
+
+    /* =====================================================================
+       2. 한글 자모 분리 및 레벤슈타인 거리 기반 오타 허용 채점 엔진
+       ===================================================================== */
+    const CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+    const JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+    const JONG = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+
+    function decomposeHangul(str) {
+      let result = '';
+      for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i);
+        if (code >= 0xAC00 && code <= 0xD7A3) {
+          const offset = code - 0xAC00;
+          const choIdx = Math.floor(offset / 588);
+          const jungIdx = Math.floor((offset % 588) / 28);
+          const jongIdx = offset % 28;
+          result += CHO[choIdx] + JUNG[jungIdx] + JONG[jongIdx];
+        } else {
+          result += str[i];
+        }
+      }
+      return result;
+    }
+
+    function normalizeText(str) {
+      return String(str || '').toLowerCase().replace(/[\s·.,!?'"()\-_/]/g, '');
+    }
+
+    function levenshtein(a, b) {
+      const m = a.length, n = b.length;
+      if (m === 0) return n;
+      if (n === 0) return m;
+      const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[m][n];
+    }
+
+    function evaluateKeywordWithTypo(userInput, targetList) {
+      const normUser = normalizeText(userInput);
+      if (!normUser) return { status: 'empty', matchedTarget: '', similarity: 0 };
+
+      const jamoUser = decomposeHangul(normUser);
+      let bestTarget = '';
+      let bestSim = 0;
+
+      for (const rawTarget of targetList) {
+        const normTarget = normalizeText(rawTarget);
+        if (!normTarget) continue;
+        if (normUser === normTarget) {
+          return { status: 'exact', matchedTarget: rawTarget, similarity: 100 };
+        }
+        const jamoTarget = decomposeHangul(normTarget);
+        const dist = levenshtein(jamoUser, jamoTarget);
+        const maxLen = Math.max(jamoUser.length, jamoTarget.length);
+        const sim = maxLen > 0 ? Math.round((1 - dist / maxLen) * 100) : 0;
+        if (sim > bestSim) {
+          bestSim = sim;
+          bestTarget = rawTarget;
+        }
+      }
+
+      if (bestSim >= 72) {
+        return { status: 'typo', matchedTarget: bestTarget, similarity: bestSim };
+      }
+      return { status: 'wrong', matchedTarget: targetList[0] || '', similarity: bestSim };
+    }
+
+    function evaluateFeatureInput(userInput, keywords) {
+      const normUser = normalizeText(userInput);
+      if (!normUser) return { status: 'empty', matchedTarget: '', similarity: 0 };
+
+      for (const kw of keywords) {
+        const normKw = normalizeText(kw);
+        if (normKw && normUser.includes(normKw)) {
+          return { status: 'exact', matchedTarget: kw, similarity: 100 };
+        }
+      }
+      return evaluateKeywordWithTypo(userInput, keywords);
+    }
+
+    /* =====================================================================
+       3. 토스트 메시지 알림 헬퍼
+       ===================================================================== */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'bg-slate-800 text-white border-slate-700',
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500'
+      };
+      const el = document.createElement('div');
+      el.className = `mb-2 px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-bold text-center animate-fade-in ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.innerHTML = '';
+      container.appendChild(el);
+      setTimeout(() => {
+        if (container.contains(el)) el.remove();
+      }, 3200);
+    }
+
+    /* =====================================================================
+       4. 1단계 화면 렌더링 & 드래그/클릭 분류 로직
+       ===================================================================== */
+    function renderStep1() {
+      const poolEl = document.getElementById('card-pool');
+      const topRowEl = document.getElementById('bins-top-row');
+      const bottomRowEl = document.getElementById('bins-bottom-row');
+      const placedIds = new Set(bins.flat());
+
+      poolEl.innerHTML = '';
+      const unplacedCards = cards.filter(c => !placedIds.has(c.id));
+      unplacedCards.forEach(card => {
+        poolEl.appendChild(createCardElement(card, false));
+      });
+      document.getElementById('remaining-count').textContent = `남은 카드: ${unplacedCards.length}개`;
+
+      const indicator = document.getElementById('selected-card-indicator');
+      if (selectedCardId !== null) {
+        indicator.classList.remove('hidden');
+        indicator.textContent = `카드 #${selectedCardId} 선택됨 → 아래 원하는 분류 칸을 클릭하면 이동합니다`;
+      } else {
+        indicator.classList.add('hidden');
+      }
+
+      topRowEl.innerHTML = '';
+      bottomRowEl.innerHTML = '';
+
+      bins.forEach((binCardIds, binIdx) => {
+        const binBox = document.createElement('div');
+        binBox.className = `rounded-2xl border-2 p-4 min-h-[135px] flex flex-col justify-between transition cursor-pointer ${
+          selectedCardId !== null
+            ? 'border-blue-300 bg-blue-50/30 hover:bg-blue-50'
+            : 'border-slate-200 bg-slate-50/70 hover:border-slate-300'
+        }`;
+        binBox.ondragover = handleDragOver;
+        binBox.ondragleave = handleDragLeave;
+        binBox.ondrop = (e) => handleDropToBin(e, binIdx);
+        binBox.onclick = () => {
+          if (selectedCardId !== null) {
+            moveCardToBin(selectedCardId, binIdx);
+          }
+        };
+
+        const binCardsHtml = binCardIds.length === 0
+          ? `<div class="flex-1 flex items-center justify-center text-xs text-slate-400 border border-dashed border-slate-300 rounded-xl py-5">이곳으로 사례 카드를 드래그하세요 (3장)</div>`
+          : `<div class="flex flex-wrap gap-2 mt-2" id="bin-cards-${binIdx}"></div>`;
+
+        binBox.innerHTML = `
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-slate-700">묶음 ${binIdx + 1}</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${
+              binCardIds.length === 3 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'
+            }">${binCardIds.length} / 3장</span>
+          </div>
+          ${binCardsHtml}
+        `;
+
+        if (binIdx < 2) topRowEl.appendChild(binBox);
+        else bottomRowEl.appendChild(binBox);
+
+        if (binCardIds.length > 0) {
+          const cardsHolder = binBox.querySelector(`#bin-cards-${binIdx}`);
+          binCardIds.forEach(cid => {
+            const cObj = cards.find(c => c.id === cid);
+            if (cObj) cardsHolder.appendChild(createCardElement(cObj, true));
+          });
+        }
+      });
+    }
+
+    function createCardElement(card, inBin) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.draggable = true;
+      const isSelected = selectedCardId === card.id;
+
+      btn.className = `px-3 py-2.5 rounded-xl font-extrabold text-sm transition flex items-center justify-center gap-1 shadow-2xs cursor-grab active:cursor-grabbing ${
+        isSelected
+          ? 'bg-blue-600 text-white ring-4 ring-blue-200 scale-105'
+          : inBin
+            ? 'bg-white text-slate-800 border-2 border-blue-200 hover:border-blue-400'
+            : 'bg-white text-slate-800 border-2 border-slate-200 hover:border-blue-400 hover:bg-blue-50'
+      }`;
+      btn.innerHTML = `<span>#${card.id}</span>`;
+
+      btn.ondragstart = (e) => {
+        e.dataTransfer.setData('text/plain', String(card.id));
+        selectCardForPreview(card.id, false);
+      };
+
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        selectCardForPreview(card.id, true);
+      };
+
+      return btn;
+    }
+
+    function selectCardForPreview(cardId, toggleSelect = true) {
+      const card = cards.find(c => c.id === cardId);
+      if (!card) return;
+
+      if (toggleSelect) {
+        selectedCardId = (selectedCardId === cardId) ? null : cardId;
+      } else {
+        selectedCardId = cardId;
+      }
+
+      const badge = document.getElementById('preview-badge');
+      const box = document.getElementById('preview-box');
+      badge.textContent = `사례 #${card.id} 선택됨`;
+      box.className = 'mt-2 bg-white rounded-xl p-4 border border-blue-200 min-h-[165px] max-h-[230px] overflow-y-auto text-left shadow-2xs';
+      box.innerHTML = `
+        <div class="space-y-2">
+          <div class="text-xs sm:text-sm font-extrabold text-blue-800 leading-snug">
+            [${card.id}번] ${escapeHtml(card.title)}
+          </div>
+          <p class="text-xs sm:text-[13px] text-slate-700 leading-relaxed break-keep">
+            ${escapeHtml(card.text)}
+          </p>
+        </div>
+      `;
+
+      renderStep1();
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      e.currentTarget.classList.add('drop-zone-active');
+    }
+
+    function handleDragLeave(e) {
+      e.currentTarget.classList.remove('drop-zone-active');
+    }
+
+    function handleDropToBin(e, binIdx) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.currentTarget.classList.remove('drop-zone-active');
+      const cardId = Number(e.dataTransfer.getData('text/plain'));
+      if (cardId) moveCardToBin(cardId, binIdx);
+    }
+
+    function handleDropToPool(e) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drop-zone-active');
+      const cardId = Number(e.dataTransfer.getData('text/plain'));
+      if (cardId) {
+        bins = bins.map(b => b.filter(id => id !== cardId));
+        selectedCardId = null;
+        renderStep1();
+      }
+    }
+
+    function moveCardToBin(cardId, targetBinIdx) {
+      bins = bins.map(b => b.filter(id => id !== cardId));
+      bins[targetBinIdx].push(cardId);
+      selectedCardId = null;
+      renderStep1();
+    }
+
+    function reshuffleCards() {
+      cards = buildShuffledCards();
+      bins = [[], [], [], [], []];
+      selectedCardId = null;
+      verifiedRowMappings = [];
+      renderStep1();
+      showToast('15개 사례 카드 순서를 새롭게 섞었습니다.', 'info');
+    }
+
+    function resetStep1() {
+      bins = [[], [], [], [], []];
+      selectedCardId = null;
+      verifiedRowMappings = [];
+      document.getElementById('step1-feedback').textContent = '모든 15개 카드를 5개 칸(각 3장씩)에 알맞게 분류한 뒤 [분류 결과 제출] 버튼을 눌러주세요.';
+      document.getElementById('step1-feedback').className = 'text-sm font-medium text-slate-500';
+      renderStep1();
+    }
+
+    function validateStep1() {
+      const totalPlaced = bins.reduce((acc, b) => acc + b.length, 0);
+      const fb = document.getElementById('step1-feedback');
+
+      if (totalPlaced < cards.length) {
+        fb.textContent = `⚠️ 아직 분류되지 않은 카드가 ${cards.length - totalPlaced}개 남아 있습니다. 15개 모두 분류해 주세요.`;
+        fb.className = 'text-sm font-bold text-rose-600 animate-shake';
+        showToast('모든 사례 카드를 분류 칸에 넣어주세요.', 'error');
+        return;
+      }
+
+      if (bins.some(b => b.length !== 3)) {
+        fb.textContent = '⚠️ 5개 분류 칸에 각각 3장씩 정확히 나누어 담아야 합니다.';
+        fb.className = 'text-sm font-bold text-rose-600 animate-shake';
+        showToast('각 칸마다 3장씩 들어가도록 조정해 주세요.', 'error');
+        return;
+      }
+
+      const mappings = [];
+      const usedGroupIds = new Set();
+
+      for (let i = 0; i < bins.length; i++) {
+        const groupIdsInBin = bins[i].map(cid => cards.find(c => c.id === cid)?.groupId);
+        const firstGid = groupIdsInBin[0];
+        const allSame = groupIdsInBin.every(gid => gid === firstGid);
+        if (!allSame || usedGroupIds.has(firstGid)) {
+          fb.textContent = `⚠️ 묶음 ${i + 1}에 서로 다른 성격의 사례가 섞여 있습니다. 설명문을 다시 읽고 조정해 보세요!`;
+          fb.className = 'text-sm font-bold text-rose-600 animate-shake';
+          showToast(`묶음 ${i + 1}의 사례들을 다시 확인해 보세요.`, 'error');
+          return;
+        }
+        usedGroupIds.add(firstGid);
+        mappings.push({ binIndex: i, groupId: firstGid, cardIds: [...bins[i]].sort((a, b) => a - b) });
+      }
+
+      verifiedRowMappings = mappings;
+      fb.textContent = '✅ 완벽합니다! 5가지 사회 변화별로 정확히 분류되었습니다. 2단계로 이동합니다.';
+      fb.className = 'text-sm font-bold text-emerald-600';
+      showToast('1단계 분류 성공! 2단계 개념 이름 짓기로 이동합니다.', 'success');
+      switchStep(2);
+    }
+
+    /* =====================================================================
+       5. 단계 전환 & 2단계 단일 사례 순차 탐구 워크시트
+       ===================================================================== */
+    function switchStep(step) {
+      if (step === 2 && verifiedRowMappings.length !== 5) {
+        showToast('먼저 1단계에서 15개 사례를 정확히 분류하고 제출해 주세요!', 'error');
+        return;
+      }
+      currentStep = step;
+      const s1 = document.getElementById('step-1-section');
+      const s2 = document.getElementById('step-2-section');
+      const btn1 = document.getElementById('nav-step-1');
+      const btn2 = document.getElementById('nav-step-2');
+
+      if (step === 1) {
+        s1.classList.remove('hidden');
+        s2.classList.add('hidden');
+        btn1.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-blue-600 text-white shadow-sm';
+        btn2.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-white transition';
+        renderStep1();
+      } else {
+        s1.classList.add('hidden');
+        s2.classList.remove('hidden');
+        btn2.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-emerald-600 text-white shadow-sm';
+        btn1.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-white transition';
+        activeStep2Index = 0;
+        step2UserAnswers = verifiedRowMappings.map(() => ({ feature: '', name: '', gradeResult: null }));
+        renderStep2();
+      }
+    }
+
+    function syncCurrentStep2Answer() {
+      const fInput = document.getElementById('input-feature-current');
+      const nInput = document.getElementById('input-name-current');
+      if (fInput && nInput && step2UserAnswers[activeStep2Index]) {
+        step2UserAnswers[activeStep2Index].feature = fInput.value;
+        step2UserAnswers[activeStep2Index].name = nInput.value;
+      }
+    }
+
+    function changeStep2Case(delta) {
+      syncCurrentStep2Answer();
+      const nextIdx = activeStep2Index + delta;
+      if (nextIdx >= 0 && nextIdx < verifiedRowMappings.length) {
+        activeStep2Index = nextIdx;
+        renderStep2(false);
+      }
+    }
+
+    function selectStep2Case(idx) {
+      syncCurrentStep2Answer();
+      activeStep2Index = idx;
+      renderStep2(false);
+    }
+
+    function renderStep2(resetState = true) {
+      if (resetState) {
+        activeStep2Index = 0;
+        step2UserAnswers = verifiedRowMappings.map(() => ({ feature: '', name: '', gradeResult: null }));
+        document.getElementById('grading-summary').classList.add('hidden');
+      }
+
+      // 상단 사례 1 ~ 5 탭 버튼 렌더링
+      const tabsContainer = document.getElementById('step2-case-tabs');
+      tabsContainer.innerHTML = verifiedRowMappings.map((_, i) => {
+        const ans = step2UserAnswers[i] || { feature: '', name: '', gradeResult: null };
+        const isCompleted = ans.feature.trim() && ans.name.trim();
+        const isActive = i === activeStep2Index;
+
+        let statusBadge = '';
+        if (ans.gradeResult) {
+          const g = ans.gradeResult.grade;
+          const badgeColor = g === 'A'
+            ? (isActive ? 'bg-emerald-500 text-white' : 'bg-emerald-100 text-emerald-800')
+            : g === 'B'
+              ? (isActive ? 'bg-amber-500 text-white' : 'bg-amber-100 text-amber-800')
+              : (isActive ? 'bg-rose-500 text-white' : 'bg-rose-100 text-rose-800');
+          statusBadge = `<span class="px-1.5 py-0.2 rounded text-[10px] font-black ${badgeColor}">${g}</span>`;
+        } else if (isCompleted) {
+          statusBadge = `<span class="text-[10px] ${isActive ? 'text-blue-300' : 'text-blue-600'}">●</span>`;
+        }
+
+        return `
+          <button type="button" onclick="selectStep2Case(${i})"
+            class="px-3.5 py-2 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 ${
+              isActive
+                ? 'bg-slate-800 text-white shadow-sm'
+                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+            }">
+            <span>사례 ${i + 1}</span>
+            ${statusBadge}
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('btn-prev-case').disabled = activeStep2Index === 0;
+      document.getElementById('btn-next-case').disabled = activeStep2Index === verifiedRowMappings.length - 1;
+
+      // 현재 선택된 1개 사례만 렌더링
+      const container = document.getElementById('step2-rows');
+      container.innerHTML = '';
+
+      const idx = activeStep2Index;
+      const row = verifiedRowMappings[idx];
+      const groupInfo = groups.find(g => g.id === row.groupId) || groups[idx];
+      const rowCards = row.cardIds.map(id => cards.find(c => c.id === id)).filter(Boolean);
+      const savedAns = step2UserAnswers[idx] || { feature: '', name: '', gradeResult: null };
+
+      const rowEl = document.createElement('div');
+      rowEl.id = 'worksheet-row-current';
+      rowEl.className = 'grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch p-4 sm:p-6 rounded-2xl bg-slate-50 border-2 border-slate-200 transition animate-fade-in';
+
+      // 우측 '요즈음' 3개 사례 요약 박스
+      const casesHtml = rowCards.map(c => `
+        <details class="group bg-white rounded-xl border border-blue-200/80 overflow-hidden shadow-2xs">
+          <summary class="list-none cursor-pointer flex items-center justify-between gap-2 px-3 py-2.5 text-xs text-slate-800 hover:bg-blue-50/70 transition">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="shrink-0 w-5 h-5 rounded-md bg-blue-600 text-white font-extrabold flex items-center justify-center text-[10px]">${c.id}</span>
+              <span class="font-bold truncate">${escapeHtml(c.title)}</span>
+            </div>
+            <span class="shrink-0 text-[10px] font-semibold text-blue-600 group-open:hidden">상세 ▾</span>
+            <span class="shrink-0 text-[10px] font-semibold text-slate-400 hidden group-open:inline">접기 ▴</span>
+          </summary>
+          <div class="px-3 pb-3 pt-2 text-xs text-slate-600 leading-relaxed border-t border-slate-100 bg-slate-50/60 break-keep">
+            ${escapeHtml(c.text)}
+            <div class="mt-2 flex flex-wrap gap-1">
+              ${(c.clueKeywords || []).map(kw => `<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">#${escapeHtml(kw)}</span>`).join('')}
+            </div>
+          </div>
+        </details>
+      `).join('');
+
+      rowEl.innerHTML = `
+        <!-- ① 좌측 비교 영역: [2006년의 생활] ➔ [요즈음 (요약 3칸)] -->
+        <div class="lg:col-span-6 flex flex-col justify-between bg-white/80 rounded-xl p-4 border border-slate-200">
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-3 py-1 rounded-lg bg-slate-800 text-white text-xs font-extrabold">사례 ${idx + 1} / ${verifiedRowMappings.length}</span>
+            <span class="text-xs font-semibold text-slate-400">분류된 카드: ${row.cardIds.join(', ')}번</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-11 gap-3 items-center flex-1">
+            <!-- 2006년의 생활 (200~300자) -->
+            <div class="sm:col-span-5 h-full flex flex-col">
+              <div class="text-xs font-extrabold text-amber-800 mb-2 flex items-center gap-1">
+                <span>🕰️ 2006년의 생활</span>
+              </div>
+              <div class="flex-1 p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 text-xs sm:text-[13px] text-slate-700 leading-relaxed break-keep flex items-center">
+                ${escapeHtml(groupInfo.pastLife2006 || '')}
+              </div>
+            </div>
+
+            <!-- 화살표 → -->
+            <div class="sm:col-span-1 flex items-center justify-center text-slate-400 font-extrabold text-xl">
+              <span class="hidden sm:inline">→</span>
+              <span class="sm:hidden">↓</span>
+            </div>
+
+            <!-- 요즈음 (분류한 3가지 사례 요약) -->
+            <div class="sm:col-span-5 h-full flex flex-col">
+              <div class="text-xs font-extrabold text-blue-700 mb-2 flex items-center justify-between">
+                <span>✨ 요즈음 (요약)</span>
+                <span class="text-[10px] font-normal text-slate-400">클릭 시 본문</span>
+              </div>
+              <div class="space-y-2 flex-1 flex flex-col justify-center">
+                ${casesHtml}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 화살표 → -->
+        <div class="lg:col-span-1 flex items-center justify-center text-slate-400 font-extrabold text-xl">
+          <span class="hidden lg:inline">→</span>
+          <span class="lg:hidden">↓</span>
+        </div>
+
+        <!-- ② 핵심 질문 제시(변화 이해 비계) + 특징 단어로 적기 -->
+        <div class="lg:col-span-3 flex flex-col justify-between gap-3">
+          <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs sm:text-[13px] text-blue-900 leading-relaxed break-keep">
+            <div class="font-extrabold text-blue-700 mb-1.5 flex items-center gap-1">
+              <span>💡 핵심 질문 (변화 살펴보기)</span>
+            </div>
+            <p>${escapeHtml(groupInfo.scaffoldingQuestion || '')}</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1.5">특징 단어로 적기</label>
+            <input type="text" id="input-feature-current" 
+                   value="${escapeHtml(savedAns.feature)}"
+                   oninput="syncCurrentStep2Answer()"
+                   placeholder="핵심 특징 단어 입력" 
+                   class="w-full px-3.5 py-3 rounded-xl bg-white border-2 border-slate-300 focus:border-blue-500 focus:outline-none text-sm font-semibold text-slate-800 shadow-2xs transition" />
+            <div id="feedback-feature-current" class="mt-1.5 text-[11px] font-semibold text-slate-400 leading-snug min-h-[16px]"></div>
+          </div>
+        </div>
+
+        <!-- ③ 이름 짓기 (사회변화) -->
+        <div class="lg:col-span-2 flex flex-col justify-end">
+          <div class="lg:border-l lg:border-slate-200 lg:pl-3 h-full flex flex-col justify-end">
+            <label class="block text-xs font-extrabold text-indigo-700 mb-1.5">이름 짓기 (사회변화)</label>
+            <input type="text" id="input-name-current" 
+                   value="${escapeHtml(savedAns.name)}"
+                   oninput="syncCurrentStep2Answer()"
+                   placeholder="사회 변화 이름" 
+                   class="w-full px-3.5 py-3 rounded-xl bg-white border-2 border-indigo-200 focus:border-indigo-500 focus:outline-none text-sm font-extrabold text-slate-800 shadow-2xs transition" />
+            <div id="feedback-name-current" class="mt-1.5 text-[11px] font-semibold text-slate-400 leading-snug min-h-[16px]">
+              5가지 사회 변화 중 추론
+            </div>
+          </div>
+        </div>
+      `;
+
+      container.appendChild(rowEl);
+
+      // 현재 사례의 즉시 평가 카드 및 하단 버튼 상태 업데이트
+      const evalBox = document.getElementById('current-case-evaluation');
+      const nextAfterEvalBtn = document.getElementById('btn-after-eval-next');
+      const nextAfterEvalLabel = document.getElementById('btn-after-eval-next-label');
+      const evalBtn = document.getElementById('btn-evaluate-current');
+
+      if (savedAns.gradeResult) {
+        const res = savedAns.gradeResult;
+        const featureInputEl = document.getElementById('input-feature-current');
+        const nameInputEl = document.getElementById('input-name-current');
+        const featureFbEl = document.getElementById('feedback-feature-current');
+        const nameFbEl = document.getElementById('feedback-name-current');
+
+        applyInputGradeStyle(featureInputEl, featureFbEl, res.fRes, res.fHint);
+        applyInputGradeStyle(nameInputEl, nameFbEl, res.nRes, res.nHint);
+
+        const gradeTheme = {
+          A: {
+            border: 'border-emerald-400 bg-emerald-50/70',
+            badge: 'bg-emerald-600 text-white',
+            title: '매우 훌륭해요! 사례의 핵심 특징과 사회 변화를 정확히 짚어냈습니다.'
+          },
+          B: {
+            border: 'border-amber-400 bg-amber-50/70',
+            badge: 'bg-amber-500 text-white',
+            title: '좋은 시도예요! 한 부분은 정확히 찾았고, 나머지 한 부분을 조금 더 다듬어 볼까요?'
+          },
+          C: {
+            border: 'border-rose-300 bg-rose-50/70',
+            badge: 'bg-rose-600 text-white',
+            title: '아쉬워요! 2006년의 생활과 요즈음 사례를 다시 비교하며 핵심 단서를 찾아봅시다.'
+          }
+        }[res.grade];
+
+        rowEl.classList.remove('border-slate-200');
+        rowEl.classList.add(res.grade === 'A' ? 'border-emerald-400' : res.grade === 'B' ? 'border-amber-400' : 'border-rose-300');
+
+        evalBox.className = `mt-5 rounded-2xl border-2 p-5 sm:p-6 transition animate-fade-in ${gradeTheme.border}`;
+        evalBox.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200/80">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl ${gradeTheme.badge} flex flex-col items-center justify-center shadow-sm shrink-0">
+                <span class="text-[10px] font-bold opacity-90 leading-none">등급</span>
+                <span class="text-2xl font-black leading-tight">${res.grade}</span>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold text-slate-500">사례 ${idx + 1} 평가 결과</div>
+                <h4 class="text-sm sm:text-base font-extrabold text-slate-800 mt-0.5">${gradeTheme.title}</h4>
+              </div>
+            </div>
+            <span class="self-start sm:self-center px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-extrabold text-indigo-700">
+              사회 변화: ${escapeHtml(groupInfo.name)}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 mt-4">
+            <!-- 잘된 점 -->
+            <div class="bg-white/95 rounded-xl p-4 border border-emerald-200 shadow-2xs">
+              <div class="text-xs font-extrabold text-emerald-700 mb-1.5 flex items-center gap-1.5">
+                <span>👍 잘된 점</span>
+              </div>
+              <p class="text-xs sm:text-[13px] text-slate-700 leading-relaxed break-keep">
+                ${escapeHtml(res.goodFeedback)}
+              </p>
+            </div>
+
+            <!-- 아쉬운 점 -->
+            <div class="bg-white/95 rounded-xl p-4 border border-amber-200 shadow-2xs">
+              <div class="text-xs font-extrabold text-amber-700 mb-1.5 flex items-center gap-1.5">
+                <span>💡 아쉬운 점 (보완할 점)</span>
+              </div>
+              <p class="text-xs sm:text-[13px] text-slate-700 leading-relaxed break-keep">
+                ${escapeHtml(res.improveFeedback)}
+              </p>
+            </div>
+          </div>
+
+          <!-- 해당 사례가 나타내는 사회 변화 2~3문장 설명 -->
+          <div class="mt-3.5 bg-white/95 rounded-xl p-4 border border-indigo-200 shadow-2xs">
+            <div class="text-xs font-extrabold text-indigo-700 mb-1.5 flex items-center gap-1.5">
+              <span>📖 이 사례가 나타내는 사회 변화 해설</span>
+            </div>
+            <p class="text-xs sm:text-[13px] text-slate-700 leading-relaxed break-keep">
+              ${escapeHtml(groupInfo.conceptExplanation || '')}
+            </p>
+          </div>
+        `;
+        evalBox.classList.remove('hidden');
+
+        evalBtn.innerHTML = `<span>다시 평가 받기</span><span>↻</span>`;
+        nextAfterEvalBtn.classList.remove('hidden');
+        if (idx < verifiedRowMappings.length - 1) {
+          nextAfterEvalLabel.textContent = `다음 사례 (${idx + 2}번)로 넘어가기`;
+        } else {
+          nextAfterEvalLabel.textContent = `전체 5개 사례 종합 평가 보기`;
+        }
+      } else {
+        evalBox.classList.add('hidden');
+        evalBox.innerHTML = '';
+        evalBtn.innerHTML = `<span>이 사례 평가 받기</span><span>✓</span>`;
+        nextAfterEvalBtn.classList.add('hidden');
+      }
+    }
+
+    // 현재 사례 즉시 평가 (A / B / C 등급 + 잘된 점 / 아쉬운 점 + 2~3문장 개념 해설)
+    function evaluateCurrentCase() {
+      syncCurrentStep2Answer();
+
+      const idx = activeStep2Index;
+      const row = verifiedRowMappings[idx];
+      const groupInfo = groups.find(g => g.id === row.groupId);
+      const rowCards = row.cardIds.map(id => cards.find(c => c.id === id)).filter(Boolean);
+      const sampleClue = rowCards[0]?.clueKeywords?.[0] || groupInfo.featureKeywords[0];
+      const ans = step2UserAnswers[idx] || { feature: '', name: '' };
+
+      if (!ans.feature.trim() && !ans.name.trim()) {
+        showToast('특징 단어와 사회 변화 이름을 먼저 입력해 주세요!', 'error');
+        return;
+      }
+
+      const fRes = evaluateFeatureInput(ans.feature, groupInfo.featureKeywords);
+      const fHint = `단서 키워드: '${sampleClue}', ${groupInfo.featureKeywords.slice(0, 3).join(', ')}`;
+
+      const nRes = evaluateKeywordWithTypo(ans.name, groupInfo.acceptedNames);
+      const nHint = `정답 사회 변화: ${groupInfo.name}`;
+
+      const fOk = fRes.status === 'exact' || fRes.status === 'typo';
+      const nOk = nRes.status === 'exact' || nRes.status === 'typo';
+
+      let grade = 'C';
+      if (fOk && nOk) grade = 'A';
+      else if (fOk || nOk) grade = 'B';
+
+      const goodParts = [];
+      if (fOk) {
+        goodParts.push(
+          fRes.status === 'typo'
+            ? `사례들의 공통점을 포착해 핵심 특징을 '${ans.feature.trim()}'(으)로 잘 찾아냈습니다(철자 오타는 '${fRes.matchedTarget}'으로 자동 보정하여 인정했어요).`
+            : `2006년의 생활과 요즈음 사례의 차이를 정확히 비교하여 핵심 특징('${fRes.matchedTarget}')을 훌륭하게 추출했습니다.`
+        );
+      }
+      if (nOk) {
+        goodParts.push(
+          nRes.status === 'typo'
+            ? `세 가지 사례가 가리키는 사회 변화의 이름을 '${groupInfo.name}'(입력: '${ans.name.trim()}')으로 올바르게 추론했습니다.`
+            : `세 가지 사례를 아우르는 사회 변화의 이름을 '${groupInfo.name}'(으)로 정확하게 지어주었습니다.`
+        );
+      }
+      if (goodParts.length === 0) {
+        goodParts.push(`2006년과 요즈음의 생활 변화를 스스로 비교해 보며 '${ans.feature.trim() || ans.name.trim()}'(이)라고 생각을 표현해 본 점이 좋습니다.`);
+      }
+
+      const improveParts = [];
+      if (!fOk) {
+        improveParts.push(
+          fRes.status === 'empty'
+            ? `특징 단어가 비어 있습니다. 핵심 질문을 다시 읽고 '${groupInfo.featureKeywords.slice(0, 3).join(', ')}' 같은 핵심 단어로 적어보세요.`
+            : `적어준 특징('${ans.feature.trim()}')은 사례의 일부만 나타내거나 핵심과 거리가 있습니다. '${sampleClue}'처럼 세 사례에 공통으로 들어 있는 변화 키워드(${groupInfo.featureKeywords.slice(0, 3).join(', ')})를 활용해 보세요.`
+        );
+      }
+      if (!nOk) {
+        improveParts.push(
+          nRes.status === 'empty'
+            ? `사회 변화 이름이 비어 있습니다. 다섯 가지 사회 변화 중 이 사례들이 나타내는 대표 이름인 '${groupInfo.name}'을 적어보세요.`
+            : `사회 변화 이름을 '${ans.name.trim()}'(으)로 적었는데, 우리가 배우는 다섯 가지 사회 변화 중에서는 '${groupInfo.name}'이라고 부르는 것이 가장 정확합니다.`
+        );
+      }
+      if (improveParts.length === 0) {
+        improveParts.push(`핵심 특징과 사회 변화 이름 모두 정확하게 도출하여 특별히 부족한 점이 없습니다! 아래 해설을 읽고 개념을 한 번 더 다져보세요.`);
+      }
+
+      step2UserAnswers[idx] = {
+        feature: ans.feature,
+        name: ans.name,
+        gradeResult: {
+          grade,
+          fRes,
+          fHint,
+          nRes,
+          nHint,
+          goodFeedback: goodParts.join(' '),
+          improveFeedback: improveParts.join(' ')
+        }
+      };
+
+      renderStep2(false);
+      showToast(`사례 ${idx + 1} 평가 완료! 성취 등급 [ ${grade} ] 입니다.`, grade === 'A' ? 'success' : 'info');
+    }
+
+    function handleAfterEvalNext() {
+      if (activeStep2Index < verifiedRowMappings.length - 1) {
+        changeStep2Case(1);
+      } else {
+        showOverallGradeSummary();
+      }
+    }
+
+    function showOverallGradeSummary() {
+      const evaluatedList = step2UserAnswers.map(a => a.gradeResult).filter(Boolean);
+      if (evaluatedList.length < verifiedRowMappings.length) {
+        const unEvaluatedIdx = step2UserAnswers.findIndex(a => !a.gradeResult);
+        showToast(`아직 평가받지 않은 사례(${unEvaluatedIdx + 1}번)가 있습니다. 먼저 평가를 받아주세요!`, 'error');
+        selectStep2Case(unEvaluatedIdx);
+        return;
+      }
+
+      const countA = evaluatedList.filter(r => r.grade === 'A').length;
+      const countB = evaluatedList.filter(r => r.grade === 'B').length;
+      const countC = evaluatedList.filter(r => r.grade === 'C').length;
+
+      let overallGrade = 'C';
+      if (countA >= 4 && countC === 0) overallGrade = 'A';
+      else if (countA + countB >= 3) overallGrade = 'B';
+
+      const gradeBadgeStyle = overallGrade === 'A'
+        ? 'bg-emerald-600 text-white'
+        : overallGrade === 'B'
+          ? 'bg-amber-500 text-white'
+          : 'bg-rose-600 text-white';
+
+      const summaryEl = document.getElementById('grading-summary');
+      summaryEl.classList.remove('hidden');
+      summaryEl.innerHTML = `
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-4 text-center sm:text-left">
+            <div class="w-16 h-16 rounded-2xl ${gradeBadgeStyle} flex flex-col items-center justify-center shadow-md shrink-0">
+              <span class="text-[11px] font-bold opacity-90">종합 등급</span>
+              <span class="text-3xl font-black leading-tight">${overallGrade}</span>
+            </div>
+            <div class="space-y-1">
+              <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full text-xs font-extrabold bg-blue-100 text-blue-800">
+                📊 다섯 가지 사회 변화 탐구 종합 리포트
+              </div>
+              <h3 class="text-lg font-extrabold text-slate-800">
+                총 5개 사례 결과: <span class="text-emerald-600">A등급 ${countA}개</span> · <span class="text-amber-600">B등급 ${countB}개</span> · <span class="text-rose-600">C등급 ${countC}개</span>
+              </h3>
+              <p class="text-xs text-slate-600">
+                상단 사례 1~5 탭을 클릭하면 각 사례별 잘된 점·아쉬운 점과 사회 변화 해설을 언제든 다시 복습할 수 있습니다.
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="renderStep2(true)" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-700 transition">
+              전체 다시 풀기
+            </button>
+          </div>
+        </div>
+      `;
+      summaryEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      showToast(`전체 5개 사례 종합 등급은 [ ${overallGrade} ] 입니다!`, overallGrade === 'A' ? 'success' : 'info');
+    }
+
+    function applyInputGradeStyle(inputEl, fbEl, result, hintText) {
+      inputEl.classList.remove('border-slate-300', 'border-indigo-200', 'border-emerald-500', 'border-amber-500', 'border-rose-500', 'bg-emerald-50', 'bg-amber-50', 'bg-rose-50');
+
+      if (result.status === 'exact') {
+        inputEl.classList.add('border-emerald-500', 'bg-emerald-50');
+        fbEl.className = 'mt-1.5 text-[11px] font-bold text-emerald-700';
+        fbEl.textContent = `✅ 정답! (${result.matchedTarget})`;
+      } else if (result.status === 'typo') {
+        inputEl.classList.add('border-amber-500', 'bg-amber-50');
+        fbEl.className = 'mt-1.5 text-[11px] font-bold text-amber-700';
+        fbEl.textContent = `🟡 정답 인정 (오타 보정: '${result.matchedTarget}', 유사도 ${result.similarity}%)`;
+      } else if (result.status === 'empty') {
+        inputEl.classList.add('border-rose-500', 'bg-rose-50');
+        fbEl.className = 'mt-1.5 text-[11px] font-bold text-rose-600';
+        fbEl.textContent = `❌ 미입력 (${hintText})`;
+      } else {
+        inputEl.classList.add('border-rose-500', 'bg-rose-50');
+        fbEl.className = 'mt-1.5 text-[11px] font-bold text-rose-600';
+        fbEl.textContent = `❌ 오답 (${hintText})`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // 초기 렌더링 실행
+    window.addEventListener('DOMContentLoaded', () => {
+      renderStep1();
+    });
+  </script>
+</body>
+</html>
