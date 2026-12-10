@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>다섯 가지 사회 변화 탐구 학습 - 학생용</title>
+  <title>다섯 가지 사회 변화 탐구 학습</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -48,7 +48,7 @@
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <!-- 타이틀 & 단계 배지 -->
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-base shadow-sm">
           탐구
         </div>
         <div>
@@ -56,7 +56,7 @@
             다섯 가지 사회 변화 탐구 활동
           </h1>
           <p class="text-xs text-slate-500">
-            사례를 읽고 같은 변화끼리 분류한 뒤, 특징과 사회 변화 이름을 추론해 보세요.
+            사례 분류부터 과거·현재 비교 및 공통점 찾기까지 차근차근 해결해 보세요.
           </p>
         </div>
       </div>
@@ -68,7 +68,7 @@
         </button>
         <span class="text-slate-400 text-xs">▶</span>
         <button id="nav-step-2" onclick="switchStep(2)" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-white transition">
-          2단계: 개념 이름 짓기
+          2단계: 공통점 찾기
         </button>
       </div>
     </div>
@@ -94,13 +94,10 @@
               <div class="flex items-center gap-2">
                 <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700">사례 카드 목록 (1~15번)</span>
               </div>
-              <div class="flex items-center gap-3">
-                <button onclick="reshuffleCards()" class="text-xs text-blue-600 hover:underline font-semibold">🔀 순서 섞기</button>
-                <button onclick="resetStep1()" class="text-xs text-slate-400 hover:text-rose-600 underline">처음부터 다시</button>
-              </div>
+              <button onclick="resetStep1()" class="text-xs text-slate-400 hover:text-rose-600 underline font-medium">처음부터 다시 분류</button>
             </div>
             <p class="text-xs text-slate-500 mb-3">
-              카드를 <strong>클릭</strong>하면 오른쪽에 사례 설명문이 나타납니다. 내용을 읽고 공통된 변화끼리 아래 5개 칸으로 <strong>드래그</strong>(또는 선택 후 칸 클릭)하세요.
+              카드를 <strong>클릭</strong>하면 우측에 사례 설명문이 표시되고, <strong>드래그</strong>(또는 선택 후 칸 클릭)하여 분류합니다.
             </p>
 
             <!-- 1~15번 카드 그리드 영역 -->
@@ -114,12 +111,12 @@
           </div>
 
           <div class="mt-3 flex items-center justify-between text-xs text-slate-400">
-            <span>💡 총 15개의 사례 카드를 5개 묶음(각 3장씩)으로 나누어 보세요.</span>
+            <span>💡 총 15개의 사례 카드를 공통된 사회 변화 5개 묶음(각 3장씩)으로 나누세요.</span>
             <span id="remaining-count" class="font-semibold text-slate-600">남은 카드: 15개</span>
           </div>
         </div>
 
-        <!-- 우측: 클릭 시 사례 설명문 제시 패널 -->
+        <!-- 우측: 클릭 시 간략한 사례 제시 패널 -->
         <div class="bg-gradient-to-br from-indigo-50 to-blue-50 rounded-2xl border-2 border-blue-200 p-5 shadow-sm flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-2">
@@ -132,12 +129,12 @@
             </div>
             <div id="preview-box" class="mt-2 bg-white/95 rounded-xl p-4 border border-blue-100 min-h-[165px] max-h-[230px] overflow-y-auto flex items-center justify-center text-center shadow-2xs">
               <p class="text-sm text-slate-400 leading-relaxed">
-                왼쪽 번호 카드(1~15) 중 하나를 클릭하면<br/>이곳에 해당 사례의 제목과 설명문이 표시됩니다.
+                위 번호 카드(1~15) 중 하나를 클릭하면<br/>이곳에 해당 사례의 제목과 설명문이 제시됩니다.
               </p>
             </div>
           </div>
           <div class="mt-3 text-[11px] text-blue-600/80 flex items-center justify-between">
-            <span>* 태블릿·스마트폰에서는 카드를 누른 뒤 아래 칸을 눌러 이동할 수 있습니다.</span>
+            <span>* 태블릿 터치 시 카드를 누른 뒤 아래 칸을 눌러도 이동됩니다.</span>
           </div>
         </div>
       </div>
@@ -178,7 +175,7 @@
     </section>
 
     <!-- =========================================================
-         2단계 화면: 과거(2006년) vs 요즈음 비교 -> 특징 단어 -> 이름 짓기
+         2단계 화면: 과거(2006년) vs 요즈음 비교 -> 공통점 단어로 적기
     ========================================================== -->
     <section id="step-2-section" class="hidden space-y-5 animate-fade-in">
       <div class="bg-white rounded-2xl border-2 border-slate-200 p-4 sm:p-6 shadow-sm">
@@ -186,23 +183,15 @@
           <div>
             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">2단계 활동</span>
             <h2 class="text-lg font-extrabold text-slate-800 mt-1">
-              사례의 공통 특징을 찾고 사회 변화의 이름 짓기
+              2006년과 요즈음 생활을 비교하고 공통점 찾기
             </h2>
             <p class="text-xs text-slate-500 mt-0.5">
-              2006년의 생활과 요즈음 사례를 비교하고, 핵심 <strong>특징 단어</strong>와 <strong>사회 변화 이름</strong>을 스스로 적어보세요.
+              위쪽의 <strong>2006년의 생활</strong>과 <strong>요즈음 사례</strong>를 비교한 뒤, 아래쪽에 세 사례의 <strong>공통점을 단어로</strong> 적어보세요.
             </p>
           </div>
           <button onclick="switchStep(1)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
             ← 1단계 분류 화면으로
           </button>
-        </div>
-
-        <!-- 열 헤더 안내 (데스크톱 표시) -->
-        <div class="hidden lg:grid lg:grid-cols-12 gap-3 px-2 mb-2 text-xs font-extrabold text-slate-500 text-center">
-          <div class="col-span-6 bg-slate-100 py-2 rounded-lg">① 과거(2006년) vs 요즈음 사례 비교</div>
-          <div class="col-span-1 flex items-center justify-center"></div>
-          <div class="col-span-3 bg-blue-50 text-blue-700 py-2 rounded-lg">② 핵심 질문 & 특징 단어로 적기</div>
-          <div class="col-span-2 bg-indigo-50 text-indigo-700 py-2 rounded-lg">③ 이름 짓기 (사회변화)</div>
         </div>
 
         <!-- 사례 순차 탐색 탭 (1 ~ 5번 사례) -->
@@ -220,14 +209,14 @@
           </div>
         </div>
 
-        <!-- 현재 선택된 단일 사례 워크시트 컨테이너 -->
+        <!-- 현재 선택된 단일 사례 워크시트 컨테이너 (위·아래 상하 2단 구성) -->
         <div id="step2-rows">
           <!-- JS로 현재 선택된 1개 사례만 렌더링 -->
         </div>
 
         <!-- 현재 사례 즉시 평가 피드백 패널 (다음 사례로 넘어가기 전 표시) -->
         <div id="current-case-evaluation" class="hidden mt-5 rounded-2xl border-2 p-5 sm:p-6 transition animate-fade-in">
-          <!-- JS 렌더링: A/B/C 등급 + 잘된 점/아쉬운 점 + 사회 변화 2~3문장 해설 -->
+          <!-- JS 렌더링: 성취 등급 + 잘된 점/아쉬운 점 + 사회 변화 2~3문장 해설 -->
         </div>
 
         <!-- 전체 5개 사례 종합 평가 요약 카드 -->
@@ -235,17 +224,17 @@
           <!-- JS 렌더링 -->
         </div>
 
-        <!-- 우측 하단 제출 버튼 ("이 사례 평가 받기" -> 평가 확인 후 "다음 사례 ▶") -->
+        <!-- 우측 하단 제출 버튼 -->
         <div class="mt-6 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div class="text-xs text-slate-500">
-            💡 각 사례마다 <strong>[이 사례 평가 받기]</strong>를 눌러 A·B·C 등급과 해설을 확인한 뒤 다음 사례로 넘어가세요.
+            💡 공통점 단어를 적은 뒤 <strong>[이 사례 평가 받기]</strong>를 눌러 평가와 해설을 확인하고 다음 사례로 넘어가세요.
           </div>
           <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
-            <button id="btn-evaluate-current" onclick="evaluateCurrentCase()" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold text-sm sm:text-base shadow-md shadow-emerald-200 transition flex items-center justify-center gap-2">
+            <button id="btn-evaluate-current" onclick="evaluateCurrentCase()" class="flex-1 sm:flex-initial px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold text-sm sm:text-base shadow-md shadow-emerald-200 transition flex items-center justify-center gap-2">
               <span>이 사례 평가 받기</span>
               <span>✓</span>
             </button>
-            <button id="btn-after-eval-next" onclick="handleAfterEvalNext()" class="hidden w-full sm:w-auto px-7 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-extrabold text-sm sm:text-base shadow-md shadow-blue-200 transition flex items-center justify-center gap-2">
+            <button id="btn-after-eval-next" onclick="handleAfterEvalNext()" class="hidden px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-extrabold text-sm sm:text-base shadow-md shadow-blue-200 transition flex items-center justify-center gap-2">
               <span id="btn-after-eval-next-label">다음 사례로 넘어가기</span>
               <span>➔</span>
             </button>
@@ -253,6 +242,39 @@
         </div>
       </div>
     </section>
+
+  </main>
+
+  <!-- 사례 본문 상세 보기 팝업 모달 -->
+  <div id="case-detail-modal" onclick="if(event.target === this) closeCaseDetailModal()" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border-2 border-blue-200 overflow-hidden animate-fade-in">
+      <div class="px-5 py-4 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-blue-100 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span id="modal-case-badge" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-extrabold">사례 #1</span>
+          <span class="text-xs font-bold text-blue-700">요즈음 사례 상세 설명</span>
+        </div>
+        <button type="button" onclick="closeCaseDetailModal()" class="w-8 h-8 rounded-lg bg-white/80 hover:bg-white border border-blue-200 flex items-center justify-center text-slate-600 font-bold transition">
+          ✕
+        </button>
+      </div>
+      <div class="p-5 sm:p-6 space-y-4">
+        <h3 id="modal-case-title" class="text-base sm:text-lg font-extrabold text-slate-800 leading-snug break-keep">
+          <!-- 사례 제목 -->
+        </h3>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 leading-relaxed break-keep">
+          <p id="modal-case-text"><!-- 사례 300자 본문 --></p>
+        </div>
+        <div id="modal-case-keywords" class="flex flex-wrap gap-1.5">
+          <!-- 핵심 단서 해시태그 -->
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex justify-end">
+        <button type="button" onclick="closeCaseDetailModal()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
 
   </main>
 
@@ -426,25 +448,29 @@
       }
     ];
 
-    // 1~15번 카드 번호를 무작위 셔플하여 생성하는 헬퍼
-    function buildShuffledCards() {
-      const cloned = JSON.parse(JSON.stringify(RAW_CASE_ITEMS));
-      for (let i = cloned.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [cloned[i], cloned[j]] = [cloned[j], cloned[i]];
-      }
-      return cloned.map((item, idx) => ({
-        id: idx + 1,
-        code: item.code,
-        groupId: item.groupId,
-        title: item.title,
-        text: item.text,
-        clueKeywords: item.clueKeywords
-      }));
+    // 모든 학생에게 1~15번 카드가 항상 똑같은 순서로 배치되도록 고정 (주제별 1개씩 교차 배치)
+    const FIXED_CARD_CODES = [
+      '1-2', '2-1', '3-1', '4-1', '5-1',
+      '2-2', '3-3', '4-2', '5-4', '1-3',
+      '3-5', '4-4', '5-5', '1-4', '2-4'
+    ];
+
+    function buildFixedCards() {
+      return FIXED_CARD_CODES.map((code, idx) => {
+        const item = RAW_CASE_ITEMS.find(raw => raw.code === code);
+        return {
+          id: idx + 1,
+          code: item.code,
+          groupId: item.groupId,
+          title: item.title,
+          text: item.text,
+          clueKeywords: item.clueKeywords
+        };
+      });
     }
 
     const groups = JSON.parse(JSON.stringify(DEFAULT_GROUPS));
-    let cards = buildShuffledCards();
+    let cards = buildFixedCards();
 
     // 상태 관리
     let currentStep = 1;
@@ -637,7 +663,7 @@
       btn.draggable = true;
       const isSelected = selectedCardId === card.id;
 
-      btn.className = `px-3 py-2.5 rounded-xl font-extrabold text-sm transition flex items-center justify-center gap-1 shadow-2xs cursor-grab active:cursor-grabbing ${
+      btn.className = `px-3 py-2.5 rounded-xl font-extrabold text-sm transition flex items-center justify-center shadow-2xs cursor-grab active:cursor-grabbing ${
         isSelected
           ? 'bg-blue-600 text-white ring-4 ring-blue-200 scale-105'
           : inBin
@@ -722,15 +748,6 @@
       renderStep1();
     }
 
-    function reshuffleCards() {
-      cards = buildShuffledCards();
-      bins = [[], [], [], [], []];
-      selectedCardId = null;
-      verifiedRowMappings = [];
-      renderStep1();
-      showToast('15개 사례 카드 순서를 새롭게 섞었습니다.', 'info');
-    }
-
     function resetStep1() {
       bins = [[], [], [], [], []];
       selectedCardId = null;
@@ -778,12 +795,12 @@
       verifiedRowMappings = mappings;
       fb.textContent = '✅ 완벽합니다! 5가지 사회 변화별로 정확히 분류되었습니다. 2단계로 이동합니다.';
       fb.className = 'text-sm font-bold text-emerald-600';
-      showToast('1단계 분류 성공! 2단계 개념 이름 짓기로 이동합니다.', 'success');
+      showToast('1단계 분류 성공! 2단계 공통점 찾기로 이동합니다.', 'success');
       switchStep(2);
     }
 
     /* =====================================================================
-       5. 단계 전환 & 2단계 단일 사례 순차 탐구 워크시트
+       5. 단계 전환 & 2단계 단일 사례 순차 탐구 워크시트 (상·하 2단 레이아웃)
        ===================================================================== */
     function switchStep(step) {
       if (step === 2 && verifiedRowMappings.length !== 5) {
@@ -808,17 +825,15 @@
         btn2.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-emerald-600 text-white shadow-sm';
         btn1.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-white transition';
         activeStep2Index = 0;
-        step2UserAnswers = verifiedRowMappings.map(() => ({ feature: '', name: '', gradeResult: null }));
+        step2UserAnswers = verifiedRowMappings.map(() => ({ commonWord: '', gradeResult: null }));
         renderStep2();
       }
     }
 
     function syncCurrentStep2Answer() {
-      const fInput = document.getElementById('input-feature-current');
-      const nInput = document.getElementById('input-name-current');
-      if (fInput && nInput && step2UserAnswers[activeStep2Index]) {
-        step2UserAnswers[activeStep2Index].feature = fInput.value;
-        step2UserAnswers[activeStep2Index].name = nInput.value;
+      const cInput = document.getElementById('input-common-current');
+      if (cInput && step2UserAnswers[activeStep2Index]) {
+        step2UserAnswers[activeStep2Index].commonWord = cInput.value;
       }
     }
 
@@ -840,15 +855,15 @@
     function renderStep2(resetState = true) {
       if (resetState) {
         activeStep2Index = 0;
-        step2UserAnswers = verifiedRowMappings.map(() => ({ feature: '', name: '', gradeResult: null }));
+        step2UserAnswers = verifiedRowMappings.map(() => ({ commonWord: '', gradeResult: null }));
         document.getElementById('grading-summary').classList.add('hidden');
       }
 
       // 상단 사례 1 ~ 5 탭 버튼 렌더링
       const tabsContainer = document.getElementById('step2-case-tabs');
       tabsContainer.innerHTML = verifiedRowMappings.map((_, i) => {
-        const ans = step2UserAnswers[i] || { feature: '', name: '', gradeResult: null };
-        const isCompleted = ans.feature.trim() && ans.name.trim();
+        const ans = step2UserAnswers[i] || { commonWord: '', gradeResult: null };
+        const isCompleted = ans.commonWord.trim().length > 0;
         const isActive = i === activeStep2Index;
 
         let statusBadge = '';
@@ -856,9 +871,7 @@
           const g = ans.gradeResult.grade;
           const badgeColor = g === 'A'
             ? (isActive ? 'bg-emerald-500 text-white' : 'bg-emerald-100 text-emerald-800')
-            : g === 'B'
-              ? (isActive ? 'bg-amber-500 text-white' : 'bg-amber-100 text-amber-800')
-              : (isActive ? 'bg-rose-500 text-white' : 'bg-rose-100 text-rose-800');
+            : (isActive ? 'bg-rose-500 text-white' : 'bg-rose-100 text-rose-800');
           statusBadge = `<span class="px-1.5 py-0.2 rounded text-[10px] font-black ${badgeColor}">${g}</span>`;
         } else if (isCompleted) {
           statusBadge = `<span class="text-[10px] ${isActive ? 'text-blue-300' : 'text-blue-600'}">●</span>`;
@@ -880,7 +893,7 @@
       document.getElementById('btn-prev-case').disabled = activeStep2Index === 0;
       document.getElementById('btn-next-case').disabled = activeStep2Index === verifiedRowMappings.length - 1;
 
-      // 현재 선택된 1개 사례만 렌더링
+      // 현재 선택된 1개 사례를 위·아래(상·하) 2단 구조로 렌더링 (태블릿 가독성 최적화)
       const container = document.getElementById('step2-rows');
       container.innerHTML = '';
 
@@ -888,108 +901,92 @@
       const row = verifiedRowMappings[idx];
       const groupInfo = groups.find(g => g.id === row.groupId) || groups[idx];
       const rowCards = row.cardIds.map(id => cards.find(c => c.id === id)).filter(Boolean);
-      const savedAns = step2UserAnswers[idx] || { feature: '', name: '', gradeResult: null };
+      const savedAns = step2UserAnswers[idx] || { commonWord: '', gradeResult: null };
 
       const rowEl = document.createElement('div');
       rowEl.id = 'worksheet-row-current';
-      rowEl.className = 'grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch p-4 sm:p-6 rounded-2xl bg-slate-50 border-2 border-slate-200 transition animate-fade-in';
+      rowEl.className = 'flex flex-col gap-5 p-4 sm:p-6 rounded-2xl bg-slate-50 border-2 border-slate-200 transition animate-fade-in';
 
-      // 우측 '요즈음' 3개 사례 요약 박스
+      // '요즈음' 3개 사례 요약 박스 (가로 폭 확장 + 클릭 시 팝업으로 본문 표시)
       const casesHtml = rowCards.map(c => `
-        <details class="group bg-white rounded-xl border border-blue-200/80 overflow-hidden shadow-2xs">
-          <summary class="list-none cursor-pointer flex items-center justify-between gap-2 px-3 py-2.5 text-xs text-slate-800 hover:bg-blue-50/70 transition">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="shrink-0 w-5 h-5 rounded-md bg-blue-600 text-white font-extrabold flex items-center justify-center text-[10px]">${c.id}</span>
-              <span class="font-bold truncate">${escapeHtml(c.title)}</span>
-            </div>
-            <span class="shrink-0 text-[10px] font-semibold text-blue-600 group-open:hidden">상세 ▾</span>
-            <span class="shrink-0 text-[10px] font-semibold text-slate-400 hidden group-open:inline">접기 ▴</span>
-          </summary>
-          <div class="px-3 pb-3 pt-2 text-xs text-slate-600 leading-relaxed border-t border-slate-100 bg-slate-50/60 break-keep">
-            ${escapeHtml(c.text)}
-            <div class="mt-2 flex flex-wrap gap-1">
-              ${(c.clueKeywords || []).map(kw => `<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">#${escapeHtml(kw)}</span>`).join('')}
-            </div>
+        <button type="button" onclick="openCaseDetailModal(${c.id})"
+          class="w-full text-left bg-white rounded-xl border-2 border-blue-200/90 hover:border-blue-400 hover:bg-blue-50/70 active:scale-[0.99] transition px-4 py-3.5 shadow-2xs flex items-center justify-between gap-3 group">
+          <div class="flex items-start gap-3 flex-1 min-w-0">
+            <span class="shrink-0 mt-0.5 w-6 h-6 rounded-lg bg-blue-600 text-white font-extrabold flex items-center justify-center text-xs">${c.id}</span>
+            <span class="font-bold text-xs sm:text-sm text-slate-800 leading-snug break-keep">${escapeHtml(c.title)}</span>
           </div>
-        </details>
+          <span class="shrink-0 px-2.5 py-1 rounded-lg bg-blue-50 group-hover:bg-blue-600 text-blue-700 group-hover:text-white text-xs font-extrabold transition">
+            본문 보기
+          </span>
+        </button>
       `).join('');
 
       rowEl.innerHTML = `
-        <!-- ① 좌측 비교 영역: [2006년의 생활] ➔ [요즈음 (요약 3칸)] -->
-        <div class="lg:col-span-6 flex flex-col justify-between bg-white/80 rounded-xl p-4 border border-slate-200">
-          <div class="flex items-center justify-between mb-3">
-            <span class="px-3 py-1 rounded-lg bg-slate-800 text-white text-xs font-extrabold">사례 ${idx + 1} / ${verifiedRowMappings.length}</span>
-            <span class="text-xs font-semibold text-slate-400">분류된 카드: ${row.cardIds.join(', ')}번</span>
+        <!-- [상단 영역] ① 과거(2006년의 생활) vs 요즈음 사례 비교 (요즈음 영역 가로 확장: 4 : 1 : 7 비율) -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-2.5 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-lg bg-slate-800 text-white text-xs sm:text-sm font-extrabold">사례 ${idx + 1} / ${verifiedRowMappings.length}</span>
+            </div>
+            <span class="text-xs sm:text-sm font-semibold text-slate-500">분류된 카드: ${row.cardIds.join(', ')}번</span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-11 gap-3 items-center flex-1">
-            <!-- 2006년의 생활 (200~300자) -->
-            <div class="sm:col-span-5 h-full flex flex-col">
-              <div class="text-xs font-extrabold text-amber-800 mb-2 flex items-center gap-1">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            <!-- 좌측: 2006년의 생활 (4칸) -->
+            <div class="lg:col-span-4 flex flex-col">
+              <div class="text-xs sm:text-sm font-extrabold text-amber-800 mb-2 flex items-center gap-1.5">
                 <span>🕰️ 2006년의 생활</span>
               </div>
-              <div class="flex-1 p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 text-xs sm:text-[13px] text-slate-700 leading-relaxed break-keep flex items-center">
+              <div class="flex-1 p-4 rounded-xl bg-amber-50/80 border border-amber-200 text-xs sm:text-sm text-slate-700 leading-relaxed break-keep flex items-center">
                 ${escapeHtml(groupInfo.pastLife2006 || '')}
               </div>
             </div>
 
-            <!-- 화살표 → -->
-            <div class="sm:col-span-1 flex items-center justify-center text-slate-400 font-extrabold text-xl">
-              <span class="hidden sm:inline">→</span>
-              <span class="sm:hidden">↓</span>
+            <!-- 중앙 화살표 (1칸) -->
+            <div class="lg:col-span-1 flex items-center justify-center text-slate-400 font-extrabold text-2xl py-1">
+              <span class="hidden lg:inline">→</span>
+              <span class="lg:hidden">↓</span>
             </div>
 
-            <!-- 요즈음 (분류한 3가지 사례 요약) -->
-            <div class="sm:col-span-5 h-full flex flex-col">
-              <div class="text-xs font-extrabold text-blue-700 mb-2 flex items-center justify-between">
-                <span>✨ 요즈음 (요약)</span>
-                <span class="text-[10px] font-normal text-slate-400">클릭 시 본문</span>
+            <!-- 우측: 요즈음 (분류한 3가지 사례 요약 - 7칸으로 가로 확장) -->
+            <div class="lg:col-span-7 flex flex-col">
+              <div class="text-xs sm:text-sm font-extrabold text-blue-700 mb-2 flex items-center justify-between">
+                <span>✨ 요즈음 (분류한 사례 요약)</span>
+                <span class="text-[11px] font-semibold text-blue-600">각 사례를 클릭하면 본문 팝업이 열립니다</span>
               </div>
-              <div class="space-y-2 flex-1 flex flex-col justify-center">
+              <div class="space-y-2.5 flex-1 flex flex-col justify-center">
                 ${casesHtml}
               </div>
             </div>
           </div>
         </div>
 
-        <!-- 화살표 → -->
-        <div class="lg:col-span-1 flex items-center justify-center text-slate-400 font-extrabold text-xl">
-          <span class="hidden lg:inline">→</span>
-          <span class="lg:hidden">↓</span>
+        <!-- 하향 화살표 ↓ -->
+        <div class="flex items-center justify-center text-slate-400 font-extrabold text-xl -my-1">
+          <span>↓</span>
         </div>
 
-        <!-- ② 핵심 질문 제시(변화 이해 비계) + 특징 단어로 적기 -->
-        <div class="lg:col-span-3 flex flex-col justify-between gap-3">
-          <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs sm:text-[13px] text-blue-900 leading-relaxed break-keep">
-            <div class="font-extrabold text-blue-700 mb-1.5 flex items-center gap-1">
-              <span>💡 핵심 질문 (변화 살펴보기)</span>
+        <!-- [하단 영역] ② 핵심 질문 살펴보기 & 공통점 단어로 적기 -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-blue-200 shadow-2xs space-y-4">
+          <div class="p-4 rounded-xl bg-blue-50 border border-blue-200 text-xs sm:text-sm text-blue-950 leading-relaxed break-keep">
+            <div class="font-extrabold text-blue-700 mb-1 flex items-center gap-1.5">
+              <span>💡 핵심 질문 (변화의 공통점 찾기)</span>
             </div>
             <p>${escapeHtml(groupInfo.scaffoldingQuestion || '')}</p>
           </div>
 
           <div>
-            <label class="block text-xs font-extrabold text-slate-700 mb-1.5">특징 단어로 적기</label>
-            <input type="text" id="input-feature-current" 
-                   value="${escapeHtml(savedAns.feature)}"
-                   oninput="syncCurrentStep2Answer()"
-                   placeholder="핵심 특징 단어 입력" 
-                   class="w-full px-3.5 py-3 rounded-xl bg-white border-2 border-slate-300 focus:border-blue-500 focus:outline-none text-sm font-semibold text-slate-800 shadow-2xs transition" />
-            <div id="feedback-feature-current" class="mt-1.5 text-[11px] font-semibold text-slate-400 leading-snug min-h-[16px]"></div>
-          </div>
-        </div>
-
-        <!-- ③ 이름 짓기 (사회변화) -->
-        <div class="lg:col-span-2 flex flex-col justify-end">
-          <div class="lg:border-l lg:border-slate-200 lg:pl-3 h-full flex flex-col justify-end">
-            <label class="block text-xs font-extrabold text-indigo-700 mb-1.5">이름 짓기 (사회변화)</label>
-            <input type="text" id="input-name-current" 
-                   value="${escapeHtml(savedAns.name)}"
-                   oninput="syncCurrentStep2Answer()"
-                   placeholder="사회 변화 이름" 
-                   class="w-full px-3.5 py-3 rounded-xl bg-white border-2 border-indigo-200 focus:border-indigo-500 focus:outline-none text-sm font-extrabold text-slate-800 shadow-2xs transition" />
-            <div id="feedback-name-current" class="mt-1.5 text-[11px] font-semibold text-slate-400 leading-snug min-h-[16px]">
-              5가지 사회 변화 중 추론
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <label for="input-common-current" class="block text-xs sm:text-sm font-extrabold text-slate-800">
+                공통점 단어로 적기
+              </label>
             </div>
+            <input type="text" id="input-common-current" 
+                   value="${escapeHtml(savedAns.commonWord)}"
+                   oninput="syncCurrentStep2Answer()"
+                   placeholder="세 사례에서 발견한 공통점을 핵심 단어로 적어보세요" 
+                   class="w-full px-4 py-3.5 rounded-xl bg-slate-50 border-2 border-slate-300 focus:bg-white focus:border-blue-500 focus:outline-none text-sm sm:text-base font-bold text-slate-800 shadow-2xs transition" />
+            <div id="feedback-common-current" class="mt-2 text-xs font-semibold text-slate-400 leading-snug min-h-[18px]"></div>
           </div>
         </div>
       `;
@@ -1004,41 +1001,33 @@
 
       if (savedAns.gradeResult) {
         const res = savedAns.gradeResult;
-        const featureInputEl = document.getElementById('input-feature-current');
-        const nameInputEl = document.getElementById('input-name-current');
-        const featureFbEl = document.getElementById('feedback-feature-current');
-        const nameFbEl = document.getElementById('feedback-name-current');
+        const commonInputEl = document.getElementById('input-common-current');
+        const commonFbEl = document.getElementById('feedback-common-current');
 
-        applyInputGradeStyle(featureInputEl, featureFbEl, res.fRes, res.fHint);
-        applyInputGradeStyle(nameInputEl, nameFbEl, res.nRes, res.nHint);
+        applyInputGradeStyle(commonInputEl, commonFbEl, res.cRes, res.cHint);
 
         const gradeTheme = {
           A: {
             border: 'border-emerald-400 bg-emerald-50/70',
             badge: 'bg-emerald-600 text-white',
-            title: '매우 훌륭해요! 사례의 핵심 특징과 사회 변화를 정확히 짚어냈습니다.'
-          },
-          B: {
-            border: 'border-amber-400 bg-amber-50/70',
-            badge: 'bg-amber-500 text-white',
-            title: '좋은 시도예요! 한 부분은 정확히 찾았고, 나머지 한 부분을 조금 더 다듬어 볼까요?'
+            title: '매우 훌륭해요! 세 사례의 핵심 공통점을 정확히 짚어냈습니다.'
           },
           C: {
-            border: 'border-rose-300 bg-rose-50/70',
-            badge: 'bg-rose-600 text-white',
-            title: '아쉬워요! 2006년의 생활과 요즈음 사례를 다시 비교하며 핵심 단서를 찾아봅시다.'
+            border: 'border-amber-400 bg-amber-50/70',
+            badge: 'bg-amber-500 text-white',
+            title: '아쉬워요! 2006년의 생활과 요즈음 사례를 다시 비교하며 핵심 공통점 단어를 찾아봅시다.'
           }
         }[res.grade];
 
         rowEl.classList.remove('border-slate-200');
-        rowEl.classList.add(res.grade === 'A' ? 'border-emerald-400' : res.grade === 'B' ? 'border-amber-400' : 'border-rose-300');
+        rowEl.classList.add(res.grade === 'A' ? 'border-emerald-400' : 'border-amber-400');
 
         evalBox.className = `mt-5 rounded-2xl border-2 p-5 sm:p-6 transition animate-fade-in ${gradeTheme.border}`;
         evalBox.innerHTML = `
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200/80">
             <div class="flex items-center gap-3">
               <div class="w-12 h-12 rounded-2xl ${gradeTheme.badge} flex flex-col items-center justify-center shadow-sm shrink-0">
-                <span class="text-[10px] font-bold opacity-90 leading-none">등급</span>
+                <span class="text-[10px] font-bold opacity-90 leading-none">평가</span>
                 <span class="text-2xl font-black leading-tight">${res.grade}</span>
               </div>
               <div>
@@ -1100,7 +1089,7 @@
       }
     }
 
-    // 현재 사례 즉시 평가 (A / B / C 등급 + 잘된 점 / 아쉬운 점 + 2~3문장 개념 해설)
+    // 현재 사례 즉시 평가 (공통점 단어 기반 채점 + 잘된 점 / 아쉬운 점 + 2~3문장 개념 해설)
     function evaluateCurrentCase() {
       syncCurrentStep2Answer();
 
@@ -1109,75 +1098,39 @@
       const groupInfo = groups.find(g => g.id === row.groupId);
       const rowCards = row.cardIds.map(id => cards.find(c => c.id === id)).filter(Boolean);
       const sampleClue = rowCards[0]?.clueKeywords?.[0] || groupInfo.featureKeywords[0];
-      const ans = step2UserAnswers[idx] || { feature: '', name: '' };
+      const ans = step2UserAnswers[idx] || { commonWord: '' };
 
-      if (!ans.feature.trim() && !ans.name.trim()) {
-        showToast('특징 단어와 사회 변화 이름을 먼저 입력해 주세요!', 'error');
+      if (!ans.commonWord.trim()) {
+        showToast('세 사례의 공통점을 단어로 먼저 입력해 주세요!', 'error');
         return;
       }
 
-      const fRes = evaluateFeatureInput(ans.feature, groupInfo.featureKeywords);
-      const fHint = `단서 키워드: '${sampleClue}', ${groupInfo.featureKeywords.slice(0, 3).join(', ')}`;
+      // 특징 키워드 및 사회 변화 대표 키워드까지 모두 공통점 정답 풀로 인정
+      const validCommonKeywords = [...new Set([...groupInfo.featureKeywords, ...groupInfo.acceptedNames])];
+      const cRes = evaluateFeatureInput(ans.commonWord, validCommonKeywords);
+      const cHint = `핵심 공통점 예시 단어: '${sampleClue}', ${groupInfo.featureKeywords.slice(0, 3).join(', ')}`;
 
-      const nRes = evaluateKeywordWithTypo(ans.name, groupInfo.acceptedNames);
-      const nHint = `정답 사회 변화: ${groupInfo.name}`;
+      const isOk = cRes.status === 'exact' || cRes.status === 'typo';
+      const grade = isOk ? 'A' : 'C';
 
-      const fOk = fRes.status === 'exact' || fRes.status === 'typo';
-      const nOk = nRes.status === 'exact' || nRes.status === 'typo';
+      const goodFeedback = isOk
+        ? (cRes.status === 'typo'
+          ? `2006년의 생활과 요즈음 사례의 차이를 정확히 비교해 핵심 공통점을 '${ans.commonWord.trim()}'(으)로 잘 찾아냈습니다(철자 오타는 '${cRes.matchedTarget}'으로 자동 보정하여 인정했어요).`
+          : `세 가지 사례에 공통으로 담긴 변화의 핵심을 '${cRes.matchedTarget}'이라는 단어로 아주 정확하게 요약했습니다!`)
+        : `2006년과 요즈음의 생활 변화를 스스로 비교해 보며 '${ans.commonWord.trim()}'(이)라고 생각을 표현해 본 점이 좋습니다.`;
 
-      let grade = 'C';
-      if (fOk && nOk) grade = 'A';
-      else if (fOk || nOk) grade = 'B';
-
-      const goodParts = [];
-      if (fOk) {
-        goodParts.push(
-          fRes.status === 'typo'
-            ? `사례들의 공통점을 포착해 핵심 특징을 '${ans.feature.trim()}'(으)로 잘 찾아냈습니다(철자 오타는 '${fRes.matchedTarget}'으로 자동 보정하여 인정했어요).`
-            : `2006년의 생활과 요즈음 사례의 차이를 정확히 비교하여 핵심 특징('${fRes.matchedTarget}')을 훌륭하게 추출했습니다.`
-        );
-      }
-      if (nOk) {
-        goodParts.push(
-          nRes.status === 'typo'
-            ? `세 가지 사례가 가리키는 사회 변화의 이름을 '${groupInfo.name}'(입력: '${ans.name.trim()}')으로 올바르게 추론했습니다.`
-            : `세 가지 사례를 아우르는 사회 변화의 이름을 '${groupInfo.name}'(으)로 정확하게 지어주었습니다.`
-        );
-      }
-      if (goodParts.length === 0) {
-        goodParts.push(`2006년과 요즈음의 생활 변화를 스스로 비교해 보며 '${ans.feature.trim() || ans.name.trim()}'(이)라고 생각을 표현해 본 점이 좋습니다.`);
-      }
-
-      const improveParts = [];
-      if (!fOk) {
-        improveParts.push(
-          fRes.status === 'empty'
-            ? `특징 단어가 비어 있습니다. 핵심 질문을 다시 읽고 '${groupInfo.featureKeywords.slice(0, 3).join(', ')}' 같은 핵심 단어로 적어보세요.`
-            : `적어준 특징('${ans.feature.trim()}')은 사례의 일부만 나타내거나 핵심과 거리가 있습니다. '${sampleClue}'처럼 세 사례에 공통으로 들어 있는 변화 키워드(${groupInfo.featureKeywords.slice(0, 3).join(', ')})를 활용해 보세요.`
-        );
-      }
-      if (!nOk) {
-        improveParts.push(
-          nRes.status === 'empty'
-            ? `사회 변화 이름이 비어 있습니다. 다섯 가지 사회 변화 중 이 사례들이 나타내는 대표 이름인 '${groupInfo.name}'을 적어보세요.`
-            : `사회 변화 이름을 '${ans.name.trim()}'(으)로 적었는데, 우리가 배우는 다섯 가지 사회 변화 중에서는 '${groupInfo.name}'이라고 부르는 것이 가장 정확합니다.`
-        );
-      }
-      if (improveParts.length === 0) {
-        improveParts.push(`핵심 특징과 사회 변화 이름 모두 정확하게 도출하여 특별히 부족한 점이 없습니다! 아래 해설을 읽고 개념을 한 번 더 다져보세요.`);
-      }
+      const improveFeedback = isOk
+        ? `세 사례를 아우르는 핵심 공통점을 정확하게 도출하여 보완할 점이 없습니다! 아래 해설을 읽고 이러한 변화가 우리 사회에서 무엇을 의미하는지 확인해 보세요.`
+        : `적어준 단어('${ans.commonWord.trim()}')는 사례의 일부만 나타내거나 핵심과 조금 거리가 있습니다. '${sampleClue}'처럼 세 사례에 모두 들어 있는 공통 키워드(${groupInfo.featureKeywords.slice(0, 3).join(', ')})를 떠올려 보세요.`;
 
       step2UserAnswers[idx] = {
-        feature: ans.feature,
-        name: ans.name,
+        commonWord: ans.commonWord,
         gradeResult: {
           grade,
-          fRes,
-          fHint,
-          nRes,
-          nHint,
-          goodFeedback: goodParts.join(' '),
-          improveFeedback: improveParts.join(' ')
+          cRes,
+          cHint,
+          goodFeedback,
+          improveFeedback
         }
       };
 
@@ -1203,12 +1156,11 @@
       }
 
       const countA = evaluatedList.filter(r => r.grade === 'A').length;
-      const countB = evaluatedList.filter(r => r.grade === 'B').length;
       const countC = evaluatedList.filter(r => r.grade === 'C').length;
 
       let overallGrade = 'C';
-      if (countA >= 4 && countC === 0) overallGrade = 'A';
-      else if (countA + countB >= 3) overallGrade = 'B';
+      if (countA >= 4) overallGrade = 'A';
+      else if (countA >= 2) overallGrade = 'B';
 
       const gradeBadgeStyle = overallGrade === 'A'
         ? 'bg-emerald-600 text-white'
@@ -1230,7 +1182,7 @@
                 📊 다섯 가지 사회 변화 탐구 종합 리포트
               </div>
               <h3 class="text-lg font-extrabold text-slate-800">
-                총 5개 사례 결과: <span class="text-emerald-600">A등급 ${countA}개</span> · <span class="text-amber-600">B등급 ${countB}개</span> · <span class="text-rose-600">C등급 ${countC}개</span>
+                총 5개 사례 중 <span class="text-emerald-600">${countA}개 사례</span>의 공통점을 정확히 찾았습니다!
               </h3>
               <p class="text-xs text-slate-600">
                 상단 사례 1~5 탭을 클릭하면 각 사례별 잘된 점·아쉬운 점과 사회 변화 해설을 언제든 다시 복습할 수 있습니다.
@@ -1246,6 +1198,24 @@
       `;
       summaryEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       showToast(`전체 5개 사례 종합 등급은 [ ${overallGrade} ] 입니다!`, overallGrade === 'A' ? 'success' : 'info');
+    }
+
+    function openCaseDetailModal(cardId) {
+      const card = cards.find(c => c.id === cardId);
+      if (!card) return;
+
+      document.getElementById('modal-case-badge').textContent = `사례 #${card.id}`;
+      document.getElementById('modal-case-title').textContent = card.title;
+      document.getElementById('modal-case-text').textContent = card.text;
+      document.getElementById('modal-case-keywords').innerHTML = (card.clueKeywords || [])
+        .map(kw => `<span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">#${escapeHtml(kw)}</span>`)
+        .join('');
+
+      document.getElementById('case-detail-modal').classList.remove('hidden');
+    }
+
+    function closeCaseDetailModal() {
+      document.getElementById('case-detail-modal').classList.add('hidden');
     }
 
     function applyInputGradeStyle(inputEl, fbEl, result, hintText) {
